@@ -1403,6 +1403,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2777180684130930147, guid: bdbf811528419b540805cf14dec86df5, type: 3}
       insertIndex: -1
       addedObject: {fileID: 418720159}
+    - targetCorrespondingSourceObject: {fileID: 2777180684130930147, guid: bdbf811528419b540805cf14dec86df5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1932961583}
     - targetCorrespondingSourceObject: {fileID: 6782306311450848669, guid: bdbf811528419b540805cf14dec86df5, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1996814804}
@@ -1786,8 +1789,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game::CatRagdoll
   _pelvis: {fileID: 1996814803}
-  _spinMultiplier: 0.65
-  _maxSpinSpeed: 6
+  _spinMultiplier: 0.85
+  _maxSpinSpeed: 9
 --- !u!1001 &421436976
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8148,18 +8151,38 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f92231c412f7ecd43a931994c8b78c3c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::TapToPush3D
-  _horizontalImpulse: 15
-  _upwardImpulse: 40
-  _maxSpeed: 5.5
-  _maxUpwardSpeed: 6.8
-  _launchSpin: 1.6
-  _tapCooldown: 0.26
+  _horizontalImpulse: 42
+  _upwardImpulse: 54
+  _maxSpeed: 9.8
+  _maxUpwardSpeed: 10.8
+  _launchSpin: 7.5
+  _tapCooldown: 0.22
   _minimumSwipeScreenHeight: 0.035
-  _fullPowerSwipeScreenHeight: 0.25
-  _minimumSwipePower: 0.75
-  _maximumSwipePower: 1.5
-  _upSwipeBonus: 0.25
+  _fullPowerSwipeScreenHeight: 0.24
+  _minimumSwipePower: 0.72
+  _maximumSwipePower: 1.32
+  _upSwipeBonus: 0.2
   _allowTap: 1
+--- !u!114 &1932961583
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 418720158}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e4d7a1293c64f05b6d18a9f23c74e11, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::SwipeLaunchVfx
+  _particleMaterial: {fileID: 2100000, guid: c48b9d2e41f04bc79a61e8b30f27d51a, type: 2}
+  _swipePlaneZ: -0.6
+  _swipeTrailWidth: 0.16
+  _swipeTrailDuration: 0.16
+  _dragSparkSpacing: 0.18
+  _flightTrailMinSpeed: 5.6
+  _flightTrailWidth: 0.18
+  _flightTrailDuration: 0.2
 --- !u!1 &1932961700
 GameObject:
   m_ObjectHideFlags: 0
