@@ -3,6 +3,37 @@
 Add an entry every time the team makes a real choice: a tool, a design, a trade-off.
 About 1–2 entries a week. Newest at the top. Write the reasoning yourselves; AI may fix the wording.
 
+## 2026-12-03 — Android performance and target frame rate
+
+Options: 30 FPS / 60 FPS / Uncapped
+
+Chose: 60 FPS
+
+Why: Smooth physics-based gameplay and responsive touch controls, while avoiding unnecessary rendering workload.
+
+Implementation: Set `Application.targetFrameRate = 60` and `QualitySettings.vSyncCount = 0` in Bootstrap.
+
+Performance: Reduced URP Render Scale from 0.85 to 0.75 and configured ASTC 6x6 compression for the cat, blue platform, and green platform textures.
+
+Results: Texture memory decreased from 44.7 MB to 39.2 MB (12.3% reduction), while maintaining approximately 60 FPS in the measured frames on Samsung Galaxy S23 Ultra.
+## Android Texture Optimization
+
+The following three textures were optimized for Android:
+
+| Texture | Max Size | Android Format |
+|---|---:|---|
+| `T_CartoonAnimal_Cat.png` | 1024 | ASTC 6x6 |
+| `blue/platformer_texture.png` | 512 | ASTC 6x6 |
+| `green/platformer_texture.png` | 512 | ASTC 6x6 |
+
+Android-specific texture overrides reduce GPU memory consumption while preserving acceptable visual quality.
+
+Total texture memory decreased from **44.7 MB to 39.2 MB**, a reduction of **5.5 MB (12.3%)**.
+
+AI: Assisted with profiler interpretation, optimization guidance, and documentation wording.
+
+Who: Ziv Croitoru
+
 ## 2026-11-22 — Milestone 4 UI integration
 
 - Home and Level use the same safe-area canvas code, button styles, and imported sprites.

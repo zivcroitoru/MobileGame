@@ -31,3 +31,4 @@ crashlytics-build.properties
 # Secrets: never commit signing keys
 *.keystore
 *.jks
+/.utmp/
