@@ -39,9 +39,12 @@ flowchart TD
 ### Verification
 
 - Cloud Save: online synchronization verified during development.
-- Android airplane-mode startup, offline progress and reconnect synchronization: pending final device test.
-- Account recovery after uninstall/reinstall: pending final device test.
-- Recovery video (30–60 seconds): **pending recording and link**.
+- Android airplane-mode startup, offline gameplay and automatic cloud synchronization after reconnecting: Passed.
+- Account recovery after uninstall/reinstall using username/password: Passed.
+### Video evidence
+
+- [Account Recovery](HW6/AccountRecovery.mp4)
+- [Offline Sync](HW6/OfflineSync.mp4)
 
 See [DECISIONS.md](DECISIONS.md) for the conflict-resolution policy.
 
@@ -82,6 +85,7 @@ See [DECISIONS.md](DECISIONS.md) for the conflict-resolution policy.
 | `Assets/` | Unity scenes (`Bootstrap`, `Home`, `Level`), `Game` & `Services` assemblies, and prefabs |
 | `docs/` | Architecture diagram (`architecture.png`) |
 | `HW2/` | Milestone 2 phone recording and Device Simulator screenshots |
+| `HW6/` | Milestone 6 account recovery and offline synchronization videos |
 | `pitch.md` | One-page pitch of the game |
 | `DECISIONS.md` | Development decisions and their reasoning |
 | `AGENTS.md` | Context for AI coding tools: architecture, rules, conventions |
