@@ -11,6 +11,11 @@ public class Bootstrap : MonoBehaviour
 {
     [SerializeField] private EconomyConfig economyConfig;
     private CloudSaveService _cloudSave;
+    
+    private bool _onlineReady;
+    private bool _syncRunning;
+    private float _nextSyncTime;
+    
     private struct UserAttributes { }
     private struct AppAttributes { }
 
@@ -31,28 +36,82 @@ public class Bootstrap : MonoBehaviour
     {
         if (economyConfig == null) return;
 
-        bool online = await InitUgsAsync();
-        if (online)
+        _syncRunning = true;
+
+        if (Application.internetReachability !=
+            NetworkReachability.NotReachable)
         {
-            await LoadConfigAsync();
-            await _cloudSave.LoadAsync();
+            _onlineReady = await InitUgsAsync();
+
+            if (_onlineReady)
+            {
+                await LoadConfigAsync();
+                await _cloudSave.LoadAsync();
+            }
         }
+
+        _syncRunning = false;
 
         Debug.Log("Bootstrap: services ready");
         SceneManager.LoadScene("Home");
     }
+    private async void Update()
+    {
+        if (_cloudSave == null || _syncRunning)
+            return;
+
+        if (Time.unscaledTime < _nextSyncTime)
+            return;
+
+        _nextSyncTime = Time.unscaledTime + 5f;
+
+        if (Application.internetReachability ==
+            NetworkReachability.NotReachable)
+            return;
+
+        _syncRunning = true;
+
+        try
+        {
+            if (!_onlineReady ||
+                !AuthenticationService.Instance.IsSignedIn)
+            {
+                _onlineReady = await InitUgsAsync();
+
+                if (!_onlineReady) return;
+
+                await LoadConfigAsync();
+                await _cloudSave.LoadAsync();
+            }
+
+            await _cloudSave.PushAsync();
+        }
+        finally
+        {
+            _syncRunning = false;
+        }
+    }
 
     private async void OnApplicationPause(bool paused)
     {
-        if (paused && _cloudSave != null) await _cloudSave.PushAsync();
+        if (paused && _cloudSave != null &&
+            _onlineReady && !_syncRunning)
+        {
+            await _cloudSave.PushAsync();
+        }
     }
 
     private static async Task<bool> InitUgsAsync()
     {
         try
         {
-            await UnityServices.InitializeAsync(new InitializationOptions().SetEnvironmentName("development"));
-            if (!AuthenticationService.Instance.IsSignedIn)
+            if (UnityServices.State !=
+                ServicesInitializationState.Initialized)
+            {
+                await UnityServices.InitializeAsync(
+                    new InitializationOptions()
+                        .SetEnvironmentName("development"));
+            }            if (!AuthenticationService.Instance.IsSignedIn)
                 await AuthenticationService.Instance.SignInAnonymouslyAsync();
             Debug.Log($"PlayerId: {AuthenticationService.Instance.PlayerId}");
             return true;
@@ -66,8 +125,19 @@ public class Bootstrap : MonoBehaviour
         {
             await RemoteConfigService.Instance.FetchConfigsAsync(new UserAttributes(), new AppAttributes());
             var rc = RemoteConfigService.Instance.appConfig;
-            // Update 3+ EconomyConfig fields here with their current field as the default:
-            // economyConfig.someInt = rc.GetInt("some_int", economyConfig.someInt);
+            economyConfig.winReward =
+                rc.GetInt("win_reward", economyConfig.winReward);
+
+            economyConfig.loseReward =
+                rc.GetInt("lose_reward", economyConfig.loseReward);
+
+            economyConfig.rewardBonusPerLevel =
+                rc.GetInt("reward_bonus_per_level",
+                    economyConfig.rewardBonusPerLevel);
+
+            Debug.Log($"Remote Config: Win={economyConfig.winReward}, " +
+                      $"Lose={economyConfig.loseReward}, " +
+                      $"Bonus={economyConfig.rewardBonusPerLevel}");
         }
         catch (Exception e) { Debug.LogWarning($"Config offline: {e.Message}"); }
     }

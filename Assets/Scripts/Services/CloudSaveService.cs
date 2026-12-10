@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Unity.Services.Authentication;
 using Unity.Services.CloudSave;
+using Unity.Services.Core;
 using UnityEngine;
 
 public class CloudSaveService : ISaveService
@@ -16,6 +17,63 @@ public class CloudSaveService : ISaveService
 
     private readonly Dictionary<string, int> _data = new();
     private bool _dirty;
+    private bool _isSyncing;
+    private int _revision;
+    private bool _switchingAccount;
+    public bool IsSwitchingAccount => _switchingAccount;
+    private const string OwnerKey = "local_save_owner";
+
+    private static bool SignedIn => UnityServices.State ==
+        ServicesInitializationState.Initialized && AuthenticationService.Instance.IsSignedIn;
+
+    // Never upload local data belonging to a different player.
+    private bool MatchesOwner => PlayerPrefs.GetString(OwnerKey, "") ==
+        AuthenticationService.Instance.PlayerId;
+
+    public async Task SignInAsync(string username, string password)
+    {
+        if (_switchingAccount) throw new InvalidOperationException("Account switch in progress");
+        if (UnityServices.State != ServicesInitializationState.Initialized)
+            throw new InvalidOperationException("Connect to the internet first");
+        _switchingAccount = true;
+        try
+        {
+            while (_isSyncing) await Task.Delay(50);
+            await PushCoreAsync();
+            if (_dirty) throw new InvalidOperationException("Sync current progress before switching accounts");
+
+            if (SignedIn) AuthenticationService.Instance.SignOut();
+            await AuthenticationService.Instance.SignInWithUsernamePasswordAsync(username.Trim(), password);
+            // A different account must start from its own cloud data.
+            if (!MatchesOwner)
+            {
+                _data.Clear();
+                _dirty = false;
+                PlayerPrefs.SetInt(DirtyKey, 0);
+                PlayerPrefs.SetString(OwnerKey, "pending_restore");
+                SaveLocal(false);
+            }
+            await RestoreAccountAsync();
+        }
+        finally { _switchingAccount = false; }
+    }
+
+    private async Task RestoreAccountAsync()
+    {
+        var items = await Unity.Services.CloudSave.CloudSaveService.Instance.Data.Player
+            .LoadAsync(new HashSet<string> { CloudKey });
+        _data.Clear();
+        if (items.TryGetValue(CloudKey, out var item))
+        {
+            var cloud = item.Value.GetAs<SaveBlob>();
+            if (cloud?.entries != null)
+                foreach (var e in cloud.entries) _data[e.k] = e.v;
+        }
+        _dirty = false;
+        PlayerPrefs.SetInt(DirtyKey, 0);
+        PlayerPrefs.SetString(OwnerKey, AuthenticationService.Instance.PlayerId);
+        SaveLocal(false);
+    }
 
     public CloudSaveService()
     {
@@ -40,7 +98,19 @@ public class CloudSaveService : ISaveService
 
     public async Task LoadAsync()
     {
-        if (!AuthenticationService.Instance.IsSignedIn) return;
+        if (_switchingAccount || !SignedIn) return;
+        // Adopt legacy saves once; never adopt a known different owner's save.
+        if (!PlayerPrefs.HasKey(OwnerKey))
+        {
+            PlayerPrefs.SetString(OwnerKey, AuthenticationService.Instance.PlayerId);
+            PlayerPrefs.Save();
+        }
+        if (!MatchesOwner)
+        {
+            try { await RestoreAccountAsync(); }
+            catch (Exception e) { Debug.LogWarning($"Cloud restore failed: {e.Message}"); }
+            return;
+        }
 
         try
         {
@@ -65,17 +135,48 @@ public class CloudSaveService : ISaveService
 
     public async Task PushAsync()
     {
-        if (!_dirty || !AuthenticationService.Instance.IsSignedIn) return;
+        if (_switchingAccount) return;
+        await PushCoreAsync();
+    }
+
+    private async Task PushCoreAsync()
+    {
+        // Prevent duplicate uploads and unnecessary requests.
+        if (_isSyncing || !_dirty ||
+            !SignedIn || !MatchesOwner)
+            return;
+
+        _isSyncing = true;
+        int savedRevision = _revision;
 
         try
         {
-            var payload = new Dictionary<string, object> { { CloudKey, ToBlob() } };
-            await Unity.Services.CloudSave.CloudSaveService.Instance.Data.Player.SaveAsync(payload);
-            _dirty = false;
-            PlayerPrefs.SetInt(DirtyKey, 0);
-            PlayerPrefs.Save();
+            var payload = new Dictionary<string, object>
+            {
+                { CloudKey, ToBlob() }
+            };
+
+            await Unity.Services.CloudSave.CloudSaveService
+                .Instance.Data.Player.SaveAsync(payload);
+
+            // Clear dirty only if no newer changes exist.
+            if (savedRevision == _revision)
+            {
+                _dirty = false;
+                PlayerPrefs.SetInt(DirtyKey, 0);
+                PlayerPrefs.Save();
+            }
+
+            Debug.Log("Cloud Save: Sync successful");
         }
-        catch (Exception e) { Debug.LogWarning($"Cloud push failed (stays dirty): {e.Message}"); }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"Cloud sync failed: {e.Message}");
+        }
+        finally
+        {
+            _isSyncing = false;
+        }
     }
 
     private SaveBlob ToBlob()
@@ -87,8 +188,16 @@ public class CloudSaveService : ISaveService
 
     private void SaveLocal(bool markDirty)
     {
-        PlayerPrefs.SetString(LocalKey, JsonUtility.ToJson(ToBlob()));
-        if (markDirty) { _dirty = true; PlayerPrefs.SetInt(DirtyKey, 1); }
+        PlayerPrefs.SetString(LocalKey,
+            JsonUtility.ToJson(ToBlob()));
+
+        if (markDirty)
+        {
+            _revision++;
+            _dirty = true;
+            PlayerPrefs.SetInt(DirtyKey, 1);
+        }
+
         PlayerPrefs.Save();
     }
 

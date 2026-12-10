@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Unity.Services.Authentication;
 
 [RequireComponent(typeof(ScreenFlow))]
 public class PawPathUI : MonoBehaviour
@@ -90,6 +91,100 @@ public class PawPathUI : MonoBehaviour
         Label(card, $"Level {ScreenFlow.UnlockedLevel}", 44, Muted, Center, 0, -141, 710, 66);
         Action(card, "Play", "Play", true, -277, _flow.Play, 172);
         Action(card, "Upgrades", "Upgrade", false, -431, ShowUpgrades);
+        Action(card, "Settings", null, false, -570, ShowSettings, 100);
+    }
+    private static TMP_InputField CreateInput(
+        RectTransform parent, string hint, float y, bool password = false)
+    {
+        var rect = Place(hint, parent, Center, 0, y, 680, 100);
+        var background = Picture(rect, "Panel", Sky);
+        background.raycastTarget = true;
+        var input = rect.gameObject.AddComponent<TMP_InputField>();
+        var viewport = Place("Viewport", rect, Center, 0, 0, 620, 80);
+        viewport.gameObject.AddComponent<RectMask2D>();
+        var text = Label(viewport, "", 40, Ink, Center, 0, 0, 620, 80);
+        var placeholder = Label(viewport, hint, 40, Muted, Center, 0, 0, 620, 80);
+        text.richText = false;
+        input.textViewport = viewport;
+        input.textComponent = text;
+        input.placeholder = placeholder;
+        input.targetGraphic = background;
+        input.contentType = password ? TMP_InputField.ContentType.Password
+            : TMP_InputField.ContentType.Standard;
+        input.lineType = TMP_InputField.LineType.SingleLine;
+        return input;
+    }
+
+    private bool _authBusy;
+
+    private async void SignUp(string username, string password, TMP_Text status)
+    {
+        if (_authBusy) return;
+        if (Unity.Services.Core.UnityServices.State !=
+            Unity.Services.Core.ServicesInitializationState.Initialized ||
+            !AuthenticationService.Instance.IsSignedIn)
+        {
+            status.text = "Connect to the internet first";
+            return;
+        }
+
+        _authBusy = true;
+        status.text = "Creating account...";
+        try
+        {
+            await AuthenticationService.Instance
+                .AddUsernamePasswordAsync(username.Trim(), password);
+            if (status != null) status.text = "Account created!";
+        }
+        catch (System.Exception e)
+        {
+            if (status != null) status.text = e.Message;
+        }
+        finally
+        {
+            _authBusy = false;
+        }
+    }
+
+    private async void SignIn(string username, string password, TMP_Text status)
+    {
+        if (_authBusy) return;
+        if (!(Services.Save is CloudSaveService save)) return;
+        _authBusy = true;
+        status.text = "Signing in...";
+        try
+        {
+            await save.SignInAsync(username, password);
+            // Rebuild Home so coins and unlocked level reflect the restored save.
+            UnityEngine.SceneManagement.SceneManager.LoadScene("Home");
+        }
+        catch (System.Exception e)
+        {
+            if (status != null) status.text = e.Message;
+        }
+        finally { _authBusy = false; }
+    }
+
+    private void ShowSettings()
+    {
+        var card = Modal("Settings", 1100);
+        string playerId = Unity.Services.Core.UnityServices.State ==
+            Unity.Services.Core.ServicesInitializationState.Initialized
+            && AuthenticationService.Instance.IsSignedIn
+            ? AuthenticationService.Instance.PlayerId : "Offline";
+
+        Label(card, "Player ID", 45, Ink, Center, 0, 300, 700, 70);
+        Label(card, playerId, 32, Muted, Center, 0, 230, 740, 80);
+        var username = CreateInput(card, "Username", 100);
+        var password = CreateInput(card, "Password", -20, true);
+        var status = Label(card, "", 32, Muted, Center, 0, -365, 700, 65);
+
+        // Link credentials to the existing anonymous account.
+        Action(card, "Sign Up", null, true, -150,
+            () => SignUp(username.text, password.text, status));
+        Action(card, "Sign In", null, false, -270,
+            () => SignIn(username.text, password.text, status));
+        Action(card, "Back", null, false, -460, () => { if (!_authBusy) CloseModal(); }, 90);
     }
 
     private void ShowUpgrades()
@@ -159,7 +254,7 @@ public class PawPathUI : MonoBehaviour
         int percent = Mathf.FloorToInt(_bestProgress * 100f);
         if (_displayedPercent == percent) return;
         _displayedPercent = percent;
-        _levelLabel.text = $"Level {ScreenFlow.CurrentLevel}  •  {percent}%";
+        _levelLabel.text = $"Level {ScreenFlow.CurrentLevel}     {percent}%";
     }
 
     private void ShowPause()

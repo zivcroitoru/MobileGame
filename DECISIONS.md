@@ -3,6 +3,24 @@
 Add an entry every time the team makes a real choice: a tool, a design, a trade-off.
 About 1–2 entries a week. Newest at the top. Write the reasoning yourselves; AI may fix the wording.
 
+## 2026-12-10 — Offline-first save and conflict resolution
+
+Options: Always prefer cloud / Always prefer local / Prefer dirty local data for the same account, otherwise restore cloud data.
+
+Chose: Dirty local data wins for the same account; clean local data is replaced by available cloud progress. When switching accounts, restore the target account from the cloud rather than merging guest progress into it.
+
+Why: Offline gameplay should not lose earned coins or unlocked levels when the network returns. Account ownership must also prevent one player's local progress from overwriting another player's cloud save.
+
+Implementation: `CloudSaveService` persists JSON and a dirty flag in PlayerPrefs. A successful upload clears the flag only if the local revision has not changed during the request. An in-flight guard prevents overlapping uploads. Bootstrap checks for connectivity every five seconds and retries synchronization. The local owner key guards uploads; account switching attempts to synchronize pending progress before restoring the target account.
+
+Trade-off: This is a whole-save policy, not a field-level merge or a server-side version check. Concurrent changes on multiple devices can overwrite each other. The local revision counter only protects changes during an upload on the current device.
+
+Verification: Online cloud synchronization confirmed; Android offline/reconnect and reinstall recovery tests remain pending.
+
+AI: Assisted with implementation guidance, conflict-policy wording and documentation.
+
+Who: Ziv Croitoru
+
 ## 2026-12-03 — Android performance and target frame rate
 
 Options: 30 FPS / 60 FPS / Uncapped
