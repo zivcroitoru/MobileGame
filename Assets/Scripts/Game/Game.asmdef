@@ -4,7 +4,12 @@
     "references": [
         "GUID:20cf14fdf6f3a914688e3d99fbd0c5fe",
         "GUID:6055be8ebefd69e48b49212b09b47b2f",
-        "GUID:75469ad4d38634e559750d17036d5f7c"
+        "GUID:75469ad4d38634e559750d17036d5f7c",
+        "GUID:fe25561d224ed4743af4c60938a59d0b",
+        "GUID:5540e30183c82e84b954c033c388e06c",
+        "GUID:be0d2672886cc45b2bcea5a5053a5347",
+        "GUID:9d6c7830d9ab746a7a12f144bdeeee7c",
+        "GUID:70ea675efa2644cef98c7ece24158333"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
