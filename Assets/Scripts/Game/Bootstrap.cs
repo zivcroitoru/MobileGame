@@ -6,6 +6,7 @@ using Unity.Services.Core.Environments;
 using Unity.Services.RemoteConfig;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UnityConsent;
 
 public class Bootstrap : MonoBehaviour
 {
@@ -30,6 +31,7 @@ public class Bootstrap : MonoBehaviour
         Services.Save = _cloudSave;
         Services.Config = new ConfigService(economyConfig);
         Services.Settings = new SettingsService(Services.Save);
+        Services.Analytics = new UgsAnalytics();
     }
 
     private async void Start()
@@ -111,12 +113,26 @@ public class Bootstrap : MonoBehaviour
                 await UnityServices.InitializeAsync(
                     new InitializationOptions()
                         .SetEnvironmentName("development"));
-            }            if (!AuthenticationService.Instance.IsSignedIn)
+            }
+
+            // Grant analytics consent for development testing.
+            EndUserConsent.SetConsentState(new ConsentState
+            {
+                AnalyticsIntent = ConsentStatus.Granted
+            });
+
+            if (!AuthenticationService.Instance.IsSignedIn)
                 await AuthenticationService.Instance.SignInAnonymouslyAsync();
+
             Debug.Log($"PlayerId: {AuthenticationService.Instance.PlayerId}");
+
             return true;
         }
-        catch (Exception e) { Debug.LogWarning($"Offline: {e.Message}"); return false; }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"Offline: {e.Message}");
+            return false;
+        }
     }
 
     private async Task LoadConfigAsync()
@@ -134,6 +150,13 @@ public class Bootstrap : MonoBehaviour
             economyConfig.rewardBonusPerLevel =
                 rc.GetInt("reward_bonus_per_level",
                     economyConfig.rewardBonusPerLevel);
+            
+            if (!string.IsNullOrEmpty(rc.assignmentId))
+            {
+                Services.Analytics.ConfigAssigned(
+                    rc.assignmentId,
+                    economyConfig.winReward);
+            }
 
             Debug.Log($"Remote Config: Win={economyConfig.winReward}, " +
                       $"Lose={economyConfig.loseReward}, " +

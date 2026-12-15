@@ -3,6 +3,28 @@
 Add an entry every time the team makes a real choice: a tool, a design, a trade-off.
 About 1–2 entries a week. Newest at the top. Write the reasoning yourselves; AI may fix the wording.
 
+## 2026-12-15 — Win Reward Game Override
+
+Options: Keep the win reward at 100 coins / Test a higher reward of 150 coins.
+
+Chose: Override `win_reward` from 100 to 150 coins for 50% of eligible players in the `development` environment, using JEXL `true`.
+
+Why: Higher rewards may encourage players to complete more levels because upgrades become affordable sooner.
+
+Goal metric: Average number of completed levels per player.
+
+Guard metric: Level completion rate must not decrease.
+
+Implementation: Game Overrides changes the existing Remote Config key without requiring a new build. The `config_assigned` analytics event records the assignment ID and effective win reward through `IAnalyticsService`.
+
+Verification: The Unity Editor received 150 coins, and the Game Override was reported working during testing.
+
+Results: No statistically significant conclusion yet; this is a development test, not a completed A/B experiment.
+
+AI: Assisted with implementation guidance and documentation wording.
+
+Who: Ziv Croitoru
+
 ## 2026-12-10 — Offline-first save and conflict resolution
 
 Options: Always prefer cloud / Always prefer local / Prefer dirty local data for the same account, otherwise restore cloud data.

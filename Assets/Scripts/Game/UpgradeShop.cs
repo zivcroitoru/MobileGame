@@ -30,7 +30,13 @@ public class UpgradeShop : MonoBehaviour
 
         if (price > 0 && coins >= price)
         {
-            Services.Save.SetInts(CoinCounter.CoinsKey, coins - price, UpgradeKey, level + 1);
+            Services.Save.SetInts(
+                CoinCounter.CoinsKey, coins - price,
+                UpgradeKey, level + 1);
+
+            // Track successful upgrade purchase.
+            Services.Analytics.UpgradePurchased(level + 1, price);
+
             coinCounter.Refresh();
         }
 

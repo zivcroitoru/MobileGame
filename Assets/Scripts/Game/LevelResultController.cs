@@ -22,14 +22,27 @@ public class LevelResultController : MonoBehaviour
         _finished = true;
 
         int balance = Services.Save.GetInt(CoinCounter.CoinsKey) + reward;
+
         if (won)
         {
-            int unlocked = Mathf.Max(ScreenFlow.UnlockedLevel, ScreenFlow.CurrentLevel + 1);
-            Services.Save.SetInts(CoinCounter.CoinsKey, balance, ScreenFlow.UnlockedLevelKey, unlocked);
+            int unlocked = Mathf.Max(
+                ScreenFlow.UnlockedLevel,
+                ScreenFlow.CurrentLevel + 1);
+
+            Services.Save.SetInts(
+                CoinCounter.CoinsKey, balance,
+                ScreenFlow.UnlockedLevelKey, unlocked);
+
+            // Track successful level completion.
+            Services.Analytics.LevelCompleted(
+                ScreenFlow.CurrentLevel, reward);
         }
         else
         {
             Services.Save.SetInt(CoinCounter.CoinsKey, balance);
+
+            // Track level failure.
+            Services.Analytics.LevelFailed(ScreenFlow.CurrentLevel);
         }
 
         Finished?.Invoke(won, reward);

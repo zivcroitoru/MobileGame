@@ -265,6 +265,9 @@ public class TapToPush3D : MonoBehaviour
         {
             _firstSwipeSent = true;
             FirstSwipePerformed?.Invoke();
+
+            // Track the first launch of each attempt.
+            Services.Analytics.CatLaunched(ScreenFlow.CurrentLevel);
         }
 
         _ragdoll.LaunchVector(

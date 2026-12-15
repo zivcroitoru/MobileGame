@@ -72,6 +72,7 @@ public class PawPathUI : MonoBehaviour
 
     private void BuildHome()
     {
+        Services.Analytics.HomeViewed(ScreenFlow.UnlockedLevel);
         BuildWallet(_safeArea, false);
 
         var sound = IconButton(_safeArea, "Sound", Services.Settings.SoundOn ? "SoundOn" : "SoundOff",
@@ -211,6 +212,7 @@ public class PawPathUI : MonoBehaviour
 
     private void BuildHud()
     {
+        Services.Analytics.LevelStarted(ScreenFlow.CurrentLevel);
         _startX = _goal.CatPelvis.position.x;
         _push = _goal.CatPelvis.GetComponentInParent<TapToPush3D>();
         _goal.Result.Finished += ShowResult;

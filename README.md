@@ -6,6 +6,26 @@
 ## The game in one sentence
 Paw Path is a casual physics-based puzzle game where players swipe to launch hungry pets toward food bowls, earn treats, and return daily to unlock new pets and accessories.
 
+## Milestone 7: Analytics and Game Overrides
+
+- Seven custom events are defined in Event Manager in the `development` environment.
+- Analytics consent is granted in Bootstrap after UGS initialization for development testing only.
+- Gameplay records events through `IAnalyticsService` and `UgsAnalytics`, using a dedicated class for each event. Screens do not call the Analytics SDK directly.
+- Six custom events were verified during gameplay: `home_viewed`, `level_started`, `cat_launched`, `level_completed`, `upgrade_purchased`, and `config_assigned`. The `level_failed` event is implemented but was not tested because the current gameplay has no reachable loss condition.
+- The Level Completion Funnel tracks `home_viewed` → `level_started` → `cat_launched` → `level_completed`.
+- The Win Reward Game Override changes `win_reward` from 100 to 150 coins for a 50% rollout using JEXL `true` in `development`, without a new build. The `config_assigned` event records the assignment ID and effective win reward.
+- The override was tested successfully; no statistically significant outcome is claimed.
+
+### Event Browser
+
+![Event Browser](HW7/event-browser.png)
+
+### Level Completion Funnel
+
+![Level Completion Funnel](HW7/funnel.png)
+
+See [EVENTS.md](EVENTS.md) for the event plan and [DECISIONS.md](DECISIONS.md) for the hypothesis, goal metric and guard metric.
+
 ## Milestone 6: Cloud services and offline progress
 
 - Bootstrap initializes local services first, then Unity Gaming Services (UGS) in the `development` environment and anonymous Authentication when network access is available.
@@ -86,6 +106,8 @@ See [DECISIONS.md](DECISIONS.md) for the conflict-resolution policy.
 | `docs/` | Architecture diagram (`architecture.png`) |
 | `HW2/` | Milestone 2 phone recording and Device Simulator screenshots |
 | `HW6/` | Milestone 6 account recovery and offline synchronization videos |
+| `HW7/` | Milestone 7 Event Browser and Funnel screenshots |
+| `EVENTS.md` | Analytics event schemas, questions and funnel plan |
 | `pitch.md` | One-page pitch of the game |
 | `DECISIONS.md` | Development decisions and their reasoning |
 | `AGENTS.md` | Context for AI coding tools: architecture, rules, conventions |
