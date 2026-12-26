@@ -16,6 +16,10 @@ public static class PlayerProgressChecks
             economy.upgradeBasePrice = 100;
             economy.upgradeGrowthMultiplier = 1.5f;
             economy.rewardBonusPerLevel = 10;
+            economy.moveBasePrice = 60;
+            economy.moveGrowthMultiplier = 1.5f;
+            economy.movesPerUpgrade = 2;
+            economy.maxMoveUpgrades = 2;
             var save = new MemorySave();
             var progress = new PlayerProgress(save, economy);
 
@@ -34,6 +38,11 @@ public static class PlayerProgressChecks
             Check(save.GetInt("best_stars_1") == 3 && save.GetInt("unlocked_level") == 5,
                 "Replay keeps best score and unlocks");
             Check(progress.Lose().Total == 10 && progress.Coins == 190, "Loss payout");
+            Check(progress.TryUpgradeMoves() && progress.Coins == 130 && progress.ExtraMoves(progress.MoveTier) == 2,
+                "Move upgrade");
+            Check(progress.TryUpgradeMoves() && progress.Coins == 40 && progress.MovePrice == 0, "Second move upgrade");
+            save.SetInt("coins", 1000);
+            Check(!progress.TryUpgradeMoves() && progress.Coins == 1000, "Move upgrades stop at the maximum");
             Debug.Log("Paw Path player progress checks passed.");
         }
         finally

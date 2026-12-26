@@ -64,9 +64,11 @@ public class TapToPush3D : MonoBehaviour
     private double _launchExpires;
 
     public float LaunchDirection { get; private set; } = 1f;
+    // Turned off when the run is out of moves.
+    public bool CanMove { get; set; } = true;
     public bool HasMidFlightCharge => _hasMidFlightCharge;
 
-    public bool CanUseAirMove => _enableMidFlightAction && _hasMidFlightCharge &&
+    public bool CanUseAirMove => CanMove && _enableMidFlightAction && _hasMidFlightCharge &&
         !_ragdoll.IsGrounded && Time.timeAsDouble >= _lastLaunchTime + _midFlightActivationDelay;
 
     public event Action FirstSwipePerformed;
@@ -156,7 +158,7 @@ public class TapToPush3D : MonoBehaviour
         bool isSwipe = swipeFraction >= _minimumSwipeScreenHeight;
         SwipeEnded?.Invoke(position, isSwipe);
 
-        if (TryQueueMidFlightAction(drag, isSwipe))
+        if (!CanMove || TryQueueMidFlightAction(drag, isSwipe))
             return;
 
         if (Time.timeAsDouble < _nextPushTime)

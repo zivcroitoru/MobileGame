@@ -23,6 +23,11 @@ public partial class PawPathUI
     private RectTransform _pin;
     private Button _settings, _restart;
     private Image _charge;
+    private TMP_Text _moveText;
+    private RectTransform _movePad;
+    private int _movesShown = -1;
+    private bool _lost;
+    private int _consolation;
 
     private void BuildHud()
     {
@@ -56,6 +61,11 @@ public partial class PawPathUI
         _praise.rectTransform.localRotation = Quaternion.Euler(0, 0, 7);
         _charge = Icon(_safeArea, "Lightning", TopLeft, 147, -207, 68, 68);
         _charge.gameObject.SetActive(false);
+        _movePad = Place("Moves left", _safeArea, TopRight, -162, -205, 231, 88);
+        Plate(_movePad, 0, 0, 231, 88, PawArt.ColorOf(0x231340, .72f), 44);
+        _moveText = Headline(_movePad, "", 68, Center, -62, 3, 100, 90, .2f);
+        Headline(_movePad, "MOVES", 38, Center, 44, 2, 120, 60, .2f);
+        UpdateMoves();
         if (ScreenFlow.CurrentLevel > 1) BuildBooster();
         BuildLesson();
         _push.FirstSwipePerformed += HideTip;
@@ -114,6 +124,7 @@ public partial class PawPathUI
         _bestProgress = _goal.Course.Progress;
         UpdateProgress();
         UpdateLesson();
+        UpdateMoves();
         if (_starCount != _goal.Course.Stars)
         {
             _starCount = _goal.Course.Stars;
@@ -145,6 +156,29 @@ public partial class PawPathUI
         }
     }
 
+    private void UpdateMoves()
+    {
+        int left = _goal.MovesLeft;
+        if (left == _movesShown) return;
+        _movesShown = left;
+        _moveText.text = left.ToString();
+        _moveText.color = left <= 3 ? PawArt.ColorOf(0xFF6F86) : Color.white;
+        if (!_launched || left > 3) return;
+        StartCoroutine(Pop(_movePad));
+        if (left == 1) Praise("Last move!");
+    }
+
+    private void ShowLost()
+    {
+        var card = _dialogs.Modal("Out of moves", 860);
+        Label(card, $"{_bestProgress * 100:0}% of the way", 68, Navy, Center, 0, 262, 760, 92);
+        Icon(card, "Token", Center, -83, 142, 98, 98);
+        Label(card, $"+{_consolation:N0}", 68, Ink, Center, 51, 142, 201, 86);
+        Action(card, "Retry", "Retry", true, -8, _flow.Retry, 146);
+        Action(card, "More moves", "Store", false, -169, ShowUpgrades);
+        Action(card, "Home", "home", false, -311, _flow.Back);
+    }
+
     private void Praise(string words)
     {
         _praise.text = words;
@@ -174,11 +208,10 @@ public partial class PawPathUI
         {
             _coins.Refresh();
             FreezeCourse();
-            var retry = _dialogs.Modal("Try Again", 580);
-            Icon(retry, "Token", Center, -83, 66, 98, 98);
-            Label(retry, $"+{result.Total:N0}", 68, Ink, Center, 51, 66, 201, 86);
-            Action(retry, "Retry", "Retry", true, -65, _flow.Retry);
-            Action(retry, "Home", null, false, -203, _flow.Back);
+            PawSound.Play(PawSound.Cue.Gate, .7f);
+            _lost = true;
+            _consolation = result.Total;
+            ShowLost();
             return;
         }
 
@@ -191,6 +224,7 @@ public partial class PawPathUI
         _settings.gameObject.SetActive(false);
         _restart.gameObject.SetActive(false);
         _charge.gameObject.SetActive(false);
+        _movePad.gameObject.SetActive(false);
         _intro.gameObject.SetActive(false);
         var screen = new ResultScreen(this, _dialogs, _flow, _safeArea, _coins, ShowLevels);
         screen.Show(result);

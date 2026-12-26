@@ -77,12 +77,14 @@ public partial class PawPathUI
     private void ShowUpgrades()
     {
         if (_goal) FreezeCourse();
-        new UpgradeMenu(this, _dialogs, OnShopClosed, BoosterInfo).Show();
+        new UpgradeMenu(this, _dialogs, _lost ? ShowLost : OnShopClosed, BoosterInfo).Show();
     }
 
     private void OnShopClosed()
     {
         _coins.Refresh();
-        if (_goal) UnfreezeCourse();
+        if (!_goal) return;
+        _goal.RefreshMoves();
+        UnfreezeCourse();
     }
 }

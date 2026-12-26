@@ -4,6 +4,7 @@ internal sealed class CourseBook
 {
     public const float Left = -1f, Right = 4.6f, Middle = 1.8f, Height = 3.72f;
     public readonly string Name, Hint;
+    public readonly int Moves;
     public readonly Color Wall, Interior, Trim;
     public readonly Vector2[] Stars;
     public readonly Vector2 Goal;
@@ -45,12 +46,13 @@ internal sealed class CourseBook
     private static Opening L(float w, float h, float rise = 0) => new(-1,w,h,rise);
     private static Opening R(float w, float h, float rise = 0) => new(1,w,h,rise);
 
-    private CourseBook(string name, string hint, int wall, int interior, int trim, Opening[] route,
+    private CourseBook(string name, string hint, int moves, int wall, int interior, int trim, Opening[] route,
         float goalX, bool climb, System.Action<CourseObstacles> buildObstacles,
         params (int room, float x, float y)[] treats)
     {
         Name = name;
         Hint = hint;
+        Moves = moves;
         Wall = PawArt.ColorOf(wall);
         Interior = PawArt.ColorOf(interior);
         Trim = PawArt.ColorOf(trim);
@@ -70,7 +72,7 @@ internal sealed class CourseBook
     // floor and every room needs its own swipe. CourseBot checks that this holds.
     public static readonly CourseBook[] All =
     {
-        new("Kitchen Counter", "Hop the wall, then dive through the bricks!", 0xE44177, 0x90244F, 0xFF9ABC,
+        new("Kitchen Counter", "Hop the wall, then dive through the bricks!", 26, 0xE44177, 0x90244F, 0xFF9ABC,
             new[] { R(2.48f,4.9f), L(2.5f,3.9f), R(2.4f,5.2f), L(2.5f,4.1f) },
             3.21f, false, obstacles =>
             {
@@ -82,7 +84,7 @@ internal sealed class CourseBook
                 obstacles.FenceAt(4, 1.4f, 1.3f);
             },
             (0,1.92f,2.1f), (2,-.3f,2.6f), (4,1.4f,2.5f)),
-        new("Living Room Sofa", "Dash through brick walls. Dive through floors.", 0x0DB387, 0x106957, 0x62FFCE,
+        new("Living Room Sofa", "Dash through brick walls. Dive through floors.", 30, 0x0DB387, 0x106957, 0x62FFCE,
             new[] { L(2.4f,4.82f), R(2.4f,4.1f), L(2.4f,4.2f), R(2.4f,4.5f), L(2.4f,4.34f) },
             3.18f, false, obstacles =>
             {
@@ -97,7 +99,7 @@ internal sealed class CourseBook
                 obstacles.FenceAt(5, 1.4f, 1.6f);
             },
             (0,1.6f,2.5f), (2,4f,2.6f), (3,2f,2.7f)),
-        new("Backyard Patio", "Ride the fan up, then dash onto the ledge!", 0x2176EE, 0x16479D, 0x5CE5FF,
+        new("Backyard Patio", "Ride the fan up, then dash onto the ledge!", 10, 0x2176EE, 0x16479D, 0x5CE5FF,
             new[] { R(2.58f,4.1f), L(2.6f,4.9f), R(2.5f,3.77f), L(2.6f,4.54f), R(2.6f,4.8f), L(2.55f,3.55f) },
             3.3f, true, obstacles =>
             {
@@ -110,7 +112,7 @@ internal sealed class CourseBook
                 obstacles.FenceAt(6, 1.75f, 1.2f);
             },
             (0,1.8f,2.3f), (2,4f,2.2f), (4,1.8f,2.2f)),
-        new("Neon Arcade", "Time your dives between the spinners.", 0x8040EA, 0x482086, 0xC79DFF,
+        new("Neon Arcade", "Time your dives between the spinners.", 55, 0x8040EA, 0x482086, 0xC79DFF,
             new[] { L(2.4f,4.7f), R(2.4f,4.3f), L(2.4f,4.8f), R(2.4f,4.4f),
                 L(2.4f,5.2f), R(2.4f,4.4f), L(2.4f,4.4f) },
             3.22f, false, obstacles =>
@@ -134,7 +136,7 @@ internal sealed class CourseBook
                 obstacles.Spin(7, -80, 1.4f, 3f);
             },
             (1,-.3f,2.6f), (4,4f,2.8f), (6,1.6f,3f)),
-        new("Moonlit Loft", "Smash, squeeze and time every room.", 0x177CAB, 0x173459, 0x6AE6FB,
+        new("Moonlit Loft", "Smash, squeeze and time every room.", 52, 0x177CAB, 0x173459, 0x6AE6FB,
             new[] { R(2.4f,4.35f), L(2.4f,4.72f), R(2.4f,4.2f), L(2.4f,4.6f),
                 R(2.4f,5.17f), L(2.4f,4.14f), R(2.4f,5.2f), L(2.4f,4.6f) },
             3.22f, false, obstacles =>

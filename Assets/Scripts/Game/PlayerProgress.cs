@@ -5,6 +5,7 @@ public sealed class PlayerProgress
 {
     public const string CoinsKey = "coins";
     public const string UpgradeKey = "reward_upgrade_level";
+    public const string MovesKey = "move_upgrade_level";
     public const string UnlockedKey = "unlocked_level";
     public static string BestKey(int level) => "best_stars_" + level;
 
@@ -23,13 +24,19 @@ public sealed class PlayerProgress
     private int UpgradeBonus(int tier) => tier * _economy.rewardBonusPerLevel;
     public int BaseWin(int tier) => _economy.winReward + UpgradeBonus(tier);
 
-    public bool TryUpgrade()
+    public int MoveTier => _save.GetInt(MovesKey);
+    public int MovePrice => _economy.GetMovePrice(MoveTier);
+    public int ExtraMoves(int tier) => tier * _economy.movesPerUpgrade;
+
+    public bool TryUpgrade() => TryBuy(UpgradeKey, Price);
+    public bool TryUpgradeMoves() => TryBuy(MovesKey, MovePrice);
+
+    // A price of zero means the upgrade is at its maximum.
+    private bool TryBuy(string key, int price)
     {
-        int tier = Upgrade;
         int balance = Coins;
-        int price = _economy.GetUpgradePrice(tier);
         if (price <= 0 || balance < price) return false;
-        _save.SetInts(CoinsKey, balance - price, UpgradeKey, tier + 1);
+        _save.SetInts(CoinsKey, balance - price, key, _save.GetInt(key) + 1);
         return true;
     }
 

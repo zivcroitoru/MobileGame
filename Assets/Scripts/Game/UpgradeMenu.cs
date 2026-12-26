@@ -23,43 +23,45 @@ internal sealed class UpgradeMenu
         Backdrop(area, 0x20145A);
         var wallet = BuildWallet(area);
         var group = Place("Shop window", area, Center, 0, 0, 855, 1400);
-        var card = Box("Win bonus", group, Center, 0, 191, 842, 638);
-        var prize = Place("Prize", card, Top, 0, 26, 430, 292);
-        Icon(prize, "Token", Center, 0, 29, 293, 293).rectTransform.localRotation = Quaternion.Euler(0, 0, -12);
-        Icon(prize, "Sparkle", Center, -159, 74, 83, 83).color = Gold;
-        Icon(prize, "Sparkle", Center, 165, 119, 62, 62);
-        Plate(prize, 0, -98, 363, 63, Violet, 32);
-        var tier = Label(prize, "", 40, Color.white, Center, 0, -97, 349, 60);
-
-        Label(card, "Coins per win", 77, Navy, Center, 0, 151, 729, 99);
-        Icon(card, "Token", Center, -264, 21, 113, 113);
-        var before = Label(card, "", 77, Muted, Center, -146, 22, 150, 105);
-        var arrow = Icon(card, "arrowUp", Center, 0, 21, 88, 88);
-        arrow.color = Violet;
-        arrow.rectTransform.localRotation = Quaternion.Euler(0, 0, -90);
-        Icon(card, "Token", Center, 141, 21, 132, 132);
-        var after = Label(card, "", 92, PawArt.ColorOf(0x05835B), Center, 263, 22, 153, 109);
-
-        var shop = card.gameObject.AddComponent<UpgradeShop>();
-        var buy = Place("Buy", card, Center, 0, -145, 640, 144);
-        var button = ButtonOn(buy, "Primary", out var edge);
-        var verb = Label(buy, "Upgrade", 65, LimeInk, Center, -131, 6, 298, 97);
-        Icon(buy, "Token", Center, 71, 6, 99, 99);
-        var price = Label(buy, "", 66, LimeInk, Center, 205, 6, 173, 97);
-        price.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
-        var status = Label(card, "", 41, Muted, Center, 0, -258, 712, 67);
-        shop.Bind(button, edge, wallet, tier, before, after, verb, price, status);
-
-        button.onClick.AddListener(() => _host.StartCoroutine(Pop(prize)));
-        Dismiss(card, () =>
+        var top = UpgradeCard(group, 425, wallet, true);
+        UpgradeCard(group, 60, wallet, false);
+        Circle(top, "Back", "cross", TopRight, -8, 8, 120, () =>
         {
             _dialogs.CloseModal();
             _onClose();
-        });
+        }, true);
         Headline(group, "Free boosts", 65, Center, 0, -234, 698, 96, .16f);
         BoostTile(group, -217, -501, true);
         BoostTile(group, 217, -501, false);
         _host.StartCoroutine(Pop(group));
+    }
+
+    private RectTransform UpgradeCard(RectTransform group, float y, CoinCounter wallet, bool moves)
+    {
+        var card = Box(moves ? "Extra moves" : "Win bonus", group, Center, 0, y, 842, 325);
+        var prize = Place("Prize", card, Center, -289, 25, 230, 230);
+        Icon(prize, moves ? "Touch" : "Token", Center, 0, 12, 196, 196);
+        Icon(prize, "Sparkle", Center, -88, 84, 55, 55).color = Gold;
+        Plate(prize, 0, -121, 184, 57, Violet, 28);
+        var tier = Label(prize, "", 38, Color.white, Center, 0, -120, 170, 54);
+
+        Label(card, moves ? "Moves per level" : "Coins per win", 60, Navy, Center, 108, 103, 510, 80);
+        var before = Label(card, "", 66, Muted, Center, 0, 22, 150, 88);
+        var arrow = Icon(card, "arrowUp", Center, 108, 22, 66, 66);
+        arrow.color = Violet;
+        arrow.rectTransform.localRotation = Quaternion.Euler(0, 0, -90);
+        var after = Label(card, "", 74, PawArt.ColorOf(0x05835B), Center, 220, 22, 150, 92);
+
+        var buy = Place("Buy", card, Center, 108, -86, 510, 118);
+        var button = ButtonOn(buy, "Primary", out var edge);
+        var verb = Label(buy, "Upgrade", 54, LimeInk, Center, -106, 6, 250, 84);
+        Icon(buy, "Token", Center, 62, 6, 80, 80);
+        var price = Label(buy, "", 56, LimeInk, Center, 172, 6, 140, 84);
+        price.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+        card.gameObject.AddComponent<UpgradeShop>()
+            .Bind(moves, button, edge, wallet, tier, before, after, verb, price);
+        button.onClick.AddListener(() => _host.StartCoroutine(Pop(prize)));
+        return card;
     }
 
     private void BoostTile(RectTransform parent, float x, float y, bool magnet)

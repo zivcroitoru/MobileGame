@@ -9,16 +9,19 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 // Plays the real Level scene through the swipe code, with an in-memory save.
-// Checks that no opening swipe can win and that every course can still be finished.
+// Checks that no opening swipe can win, that every course can still be finished,
+// that running out of moves loses, and how often each move upgrade would have won.
 // Batch: Unity -batchmode -projectPath . -executeMethod CourseBot.Batch [-courses 1,3] [-runs 20]
 public static class CourseBot
 {
     private const string Active = "PawPath.CourseBot";
     private const string Report = "Logs/CourseBot.txt";
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
-    private const float TimeLimit = 150;
+    private const float TimeLimit = 150, CourseMiddle = 1.8f;
+    // Extra move upgrades in the bot's save. Large, so runs measure the moves a course needs.
+    private static int _extraMoves = 1000;
     private static readonly StringBuilder Log = new();
-    private static bool _won;
+    private static bool _won, _lost;
     private static int _moves;
     private static readonly float[] RoomTime = new float[16];
 
@@ -90,6 +93,19 @@ public static class CourseBot
             }
             Write($"Level {level}: {lucky}/{tries} opening swipes won, furthest progress {furthest:0.00}");
 
+            // Waste every move against the wall behind the start.
+            _extraMoves = 0;
+            yield return Load(level);
+            int budget = Goal.MovesLeft, away = Cat.Pelvis.position.x < CourseMiddle ? -1 : 1;
+            while (!_won && !_lost && Time.timeSinceLevelLoad < TimeLimit)
+            {
+                Gesture(Swipe(away, 74, .04f));
+                yield return null;
+            }
+            Write($"  Wasting all {budget} moves: {(_lost ? "lost" : "DID NOT LOSE")} after {_moves}");
+            passed &= _lost && _moves == budget;
+            _extraMoves = 1000;
+
             System.Array.Clear(RoomTime, 0, RoomTime.Length);
             var launches = new List<int>();
             var times = new List<float>();
@@ -108,9 +124,14 @@ public static class CourseBot
             launches.Sort();
             times.Sort();
             Write($"  Bot finished {launches.Count}/{runs}" + (launches.Count == 0 ? "" :
-                $", swipes and taps min {launches[0]} median {launches[launches.Count / 2]} max {launches[^1]}" +
+                $", moves min {launches[0]} median {launches[launches.Count / 2]} max {launches[^1]}" +
                 $", median time {times[times.Count / 2]:0}s") +
                 (stuck.Count == 0 ? "" : ", ran out of time at " + string.Join(" ", stuck)));
+            var economy = Services.Config.Economy;
+            Write("  Win rate by move upgrade: " + string.Join(", ", Enumerable.Range(0, economy.maxMoveUpgrades + 1)
+                .Select(t => budget + t * economy.movesPerUpgrade)
+                .Select(n => $"{n} moves {100 * launches.Count(l => l <= n) / runs}%")));
+            Write("  Moves used: " + string.Join(" ", launches));
             Write("  Average seconds per room: " + string.Join(" ", RoomTime.Select(t => (t / runs).ToString("0.0"))));
             passed &= lucky == 0 && launches.Count > 0 && launches[0] > 1;
         }
@@ -128,7 +149,7 @@ public static class CourseBot
     {
         typeof(ScreenFlow).GetProperty(nameof(ScreenFlow.CurrentLevel)).GetSetMethod(true)
             .Invoke(null, new object[] { level });
-        _won = false;
+        _won = _lost = false;
         _moves = 0;
         Time.timeScale = 1;
         SceneManager.LoadScene("Level");
@@ -137,7 +158,7 @@ public static class CourseBot
         Goal = Object.FindAnyObjectByType<LevelGoal>();
         Cat = Goal.CatPelvis.GetComponentInParent<CatRagdoll>();
         Input = Cat.GetComponent<TapToPush3D>();
-        Goal.Result.Finished += (won, _) => _won = won;
+        Goal.Result.Finished += (won, _) => { _won = won; _lost = !won; };
         Input.Launched += _ => _moves++;
         Input.MidFlightActionTriggered += (_, _) => _moves++;
         // Vary the phase of the moving parts between runs.
@@ -239,7 +260,7 @@ public static class CourseBot
         private readonly Dictionary<string, int> _values = new();
         // Skip the first-use lessons. They pause or slow the game.
         public int GetInt(string key, int fallback = 0) =>
-            key.StartsWith("guide_") ? 1 : _values.TryGetValue(key, out int value) ? value : fallback;
+            key.StartsWith("guide_") ? 1 : key == PlayerProgress.MovesKey ? _extraMoves : _values.TryGetValue(key, out int value) ? value : fallback;
         public void SetInt(string key, int value) => _values[key] = value;
         public void SetInts(string firstKey, int firstValue, string secondKey, int secondValue)
         {

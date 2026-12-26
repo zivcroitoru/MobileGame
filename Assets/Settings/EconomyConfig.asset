@@ -17,3 +17,7 @@ MonoBehaviour:
   upgradeBasePrice: 100
   upgradeGrowthMultiplier: 1.5
   rewardBonusPerLevel: 10
+  moveBasePrice: 60
+  moveGrowthMultiplier: 1.5
+  movesPerUpgrade: 3
+  maxMoveUpgrades: 5

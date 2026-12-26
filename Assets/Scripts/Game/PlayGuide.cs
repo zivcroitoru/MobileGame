@@ -211,8 +211,8 @@ public partial class PawPathUI
     {
         var card = _dialogs.Modal("How to play", 1188);
         GuideRow(card, 350, "Touch", "Jump", "Tap either side or swipe to aim.");
-        GuideRow(card, 156, "Lightning", "In the air", "Tap to dive through floors. Swipe to dash through walls.");
-        GuideRow(card, -38, "Fish", "Reach the bowl", "Two fish earn two stars. Three earn three.");
+        GuideRow(card, 156, "Lightning", "In the air", "Tap to dive, swipe to dash. Each costs a move.");
+        GuideRow(card, -38, "Fish", "Reach the bowl", "Get there before you run out of moves. More fish, more stars.");
         GuideRow(card, -232, "Stars", $"Bank shot   +{LevelPayout.StarBonus}", "Bounce, then catch a fish within 1.75s of launch.");
         Dismiss(card, _frozen ? PauseOptions : _dialogs.CloseModal);
         if (_frozen)

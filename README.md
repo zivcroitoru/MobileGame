@@ -8,15 +8,19 @@ Launch a tumbling kitten through 35 connected rooms across five courses, catch f
 
 ## Playing the campaign
 
-Tap the left or right half to jump that way, or swipe to aim. In midair, tap or swipe down to dive, or swipe sideways to dash. Each landing allows one launch and one air move, and springs and fans recharge the air move. Openings alternate sides, so every room ends on solid floor and needs its own jump. Hop the half walls, dive to smash brick floors and dash to smash brick walls. Three hard landings also break bricks. There is no swipe limit. After coming to rest on a flat ledge with enough room to stand, it turns toward the next opening or the bowl. Tap or swipe to launch again.
+Tap the left or right half to jump that way, or swipe to aim. In midair, tap or swipe down to dive, or swipe sideways to dash. Each landing allows one launch and one air move, and springs and fans recharge the air move. Openings alternate sides, so every room ends on solid floor and needs its own jump. Hop the half walls, dive to smash brick floors and dash to smash brick walls. Three hard landings also break bricks. 
 
-| Course | Rooms | Route | One-use booster |
-| --- | ---: | --- | --- |
-| Kitchen Counter | 5 | Hop the half walls and dive through two brick floors | None |
-| Living Room Sofa | 6 | Dash through brick walls, dive through brick floors and clear a tall wall to the bowl | Fish magnet |
-| Backyard Patio | 7 | Ride each fan up, dash ashore before falling back, pass a sliding gate and catch the moving bowl | Fish magnet |
-| Neon Arcade | 8 | Get past four spinners and six brick floors, and squeeze between a low wall and a hanging one | Slow motion |
-| Moonlit Loft | 9 | Combine every obstacle, then dash through the last brick wall to the bowl | Slow motion |
+Every jump, dive and dash costs one move. Each course has a limited number of moves, shown under the wallet. The last move plays out in full, so it can still win. After that the run is lost, pays 10 coins and offers a retry or the shop. The **Extra moves** upgrade permanently adds moves to every course.
+
+After coming to rest on a flat ledge with enough room to stand, the kitten turns toward the next opening or the bowl. Tap or swipe to launch again.
+
+| Course | Rooms | Moves | Route | One-use booster |
+| --- | ---: | ---: | --- | --- |
+| Kitchen Counter | 5 | 26 | Hop the half walls and dive through two brick floors | None |
+| Living Room Sofa | 6 | 30 | Dash through brick walls, dive through brick floors and clear a tall wall to the bowl | Fish magnet |
+| Backyard Patio | 7 | 10 | Ride each fan up, dash ashore before falling back, pass a sliding gate and catch the moving bowl | Fish magnet |
+| Neon Arcade | 8 | 55 | Get past four spinners and six brick floors, and squeeze between a low wall and a hanging one | Slow motion |
+| Moonlit Loft | 9 | 52 | Combine every obstacle, then dash through the last brick wall to the bowl | Slow motion |
 
 The first visit to the kitchen shows a swipe example. The first time the kitten is above a brick floor, the game briefly slows so you can tap to smash through. The lightning bolt marks a charged air move. Tap the question mark on Home or in the pause menu to review the controls. **Home → ? → Play tutorial** starts the kitchen and re-enables all four first-use prompts. It keeps coins, upgrades, best ratings and unlocked courses.
 
@@ -28,7 +32,7 @@ The paw-print coins in the wallet and the shop use the same saved balance. The g
 
 The cutaway uses three lighting treatments in `RoomSurface.shader`. Furniture picks up the wall colour, interactive surfaces retain brighter edges and the cat has a warm rim. The camera absorbs short vertical movements before following longer drops. Room heights and opening widths vary along each route. A hard landing gives cushions more lift.
 
-**Paw Path → Check Courses** in the editor plays every level with a bot and an in-memory save. It fails if any of 72 sampled opening swipes (with an optional air move) wins a course, or if the bot cannot finish one. Run it after changing `CourseBook`.
+**Paw Path → Check Courses** in the editor plays every level with a bot and an in-memory save. It fails if any of 72 sampled opening swipes (with an optional air move) wins a course, if running out of moves does not lose, or if the bot cannot finish a course. It also reports how often each level of the Extra moves upgrade would have been enough. Run it after changing `CourseBook`, and use those win rates to set each course's `Moves`.
 
 The Level scene keeps the old maze as an editor preview. At runtime, `LevelGoal` hides it and builds the selected course from `CourseBook`, `PawCourse`, `CourseScenery` and `CourseDecor`. The `PawKit` catalog links to the KayKit and Kenney models. The stage picker uses in-engine screenshots. See [CREDITS.md](CREDITS.md) for sources and licenses. The optional FPS overlay uses the `PAW_PATH_FPS` scripting define.
 
@@ -42,8 +46,9 @@ The Level scene keeps the old maze as an editor preview. At runtime, `LevelGoal`
 ## UI and economy
 
 - Enter Play Mode from `Assets/Scenes/Bootstrap.unity`. On Home, tap the map to pick a level, the green play button to resume the campaign or the storefront to open the shop.
-- The HUD shows the wallet, stars, furthest progress and the direction of the bowl. The pre-launch shop shows the same permanent upgrade and free booster previews as the storefront on Home. After launch the gear becomes Pause, with a separate restart shortcut.
+- The HUD shows the wallet, moves left, stars, furthest progress and the direction of the bowl. The pre-launch shop shows the same permanent upgrades and free booster previews as the storefront on Home. After launch the gear becomes Pause, with a separate restart shortcut.
 - The permanent reward boost adds 10 coins per win. The first purchase costs 100 coins and raises the base win reward from 40 to 50. The next costs 150. Stars and bank shots pay extra. Tap the paw coin total on the results screen to see each source of earnings. Prices and reward values come from `Assets/Settings/EconomyConfig.asset`. Coin balances and purchases use the existing save service.
+- Extra moves adds 3 moves per level of the upgrade, up to +15. The first costs 60 coins and each one after costs 1.5 times more.
 - Reaching the goal awards the run’s coins once. Tap the circular arrow to retry, the house to go home or the green button to play the next level. After the loft, the green button opens the map.
 - Home, the HUD and dialog controls use a 1080 × 1920 uGUI reference canvas and follow the device safe area. See [asset credits](CREDITS.md) for the imported artwork and adaptive launcher icon.
 
