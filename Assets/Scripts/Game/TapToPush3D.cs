@@ -63,6 +63,9 @@ public class TapToPush3D : MonoBehaviour
     public float LaunchDirection { get; private set; } = 1f;
     public bool HasMidFlightCharge => _hasMidFlightCharge;
 
+    public bool CanUseAirMove => _enableMidFlightAction && _hasMidFlightCharge &&
+        !_ragdoll.IsGrounded && Time.timeAsDouble >= _lastLaunchTime + _midFlightActivationDelay;
+
     public event Action FirstSwipePerformed;
     public event Action<Vector2> Launched;
     public event Action<MidFlightActionType, float> MidFlightActionTriggered;
@@ -193,14 +196,7 @@ public class TapToPush3D : MonoBehaviour
 
     private bool TryQueueMidFlightAction(Vector2 drag, bool isSwipe)
     {
-        if (!_enableMidFlightAction || !_hasMidFlightCharge)
-            return false;
-
-        if (_ragdoll.IsGrounded)
-            return false;
-
-        if (Time.timeAsDouble < _lastLaunchTime + _midFlightActivationDelay)
-            return false;
+        if (!CanUseAirMove) return false;
 
         bool isDownwardSwipe = isSwipe && drag.y < 0f && Mathf.Abs(drag.y) >= Mathf.Abs(drag.x) * 0.85f;
         if (!isSwipe || isDownwardSwipe)
@@ -248,6 +244,7 @@ public class TapToPush3D : MonoBehaviour
                 _ragdoll.ApplyPounceDash(LaunchDirection, _pounceDashSpeed, _pounceDashMinUpwardSpeed);
             }
 
+            PawSound.Play(PawSound.Cue.Dash);
             MidFlightActionTriggered?.Invoke(action, LaunchDirection);
             return;
         }
@@ -274,6 +271,7 @@ public class TapToPush3D : MonoBehaviour
             _queuedSpin);
 
         Launched?.Invoke(_queuedImpulse);
+        PawSound.Play(PawSound.Cue.Jump);
     }
 
     private bool HasPendingPhysicsAction()

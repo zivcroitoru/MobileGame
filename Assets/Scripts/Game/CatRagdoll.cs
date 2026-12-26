@@ -5,6 +5,8 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public class CatRagdoll : MonoBehaviour
 {
+    public const float BodyScale = 1.42f;
+
     [Header("Ragdoll")]
     [SerializeField] private Rigidbody _pelvis;
     [SerializeField] private PhysicsMaterial _ragdollMaterial;
@@ -22,15 +24,16 @@ public class CatRagdoll : MonoBehaviour
     [SerializeField, Min(0f)] private float _jointLimitDamper = 4.5f;
 
     [Header("Ground & Impact Sensing")]
-    [SerializeField, Min(0.05f)] private float _groundCheckRadius = 0.34f;
-    [SerializeField, Min(0.05f)] private float _groundCheckOffsetY = 0.24f;
     [SerializeField] private LayerMask _groundLayers = ~0;
     [SerializeField, Min(0.5f)] private float _hardImpactSpeed = 5f;
     [SerializeField, Min(0.02f)] private float _impactDebounce = 0.08f;
 
     private readonly HashSet<Collider> _ownColliders = new();
     private readonly HashSet<Rigidbody> _ownBodies = new();
-    private readonly Collider[] _groundHits = new Collider[12];
+    private CatRecovery _recovery;
+    internal LayerMask GroundLayers => _groundLayers;
+    public bool TryFloor(out RaycastHit hit) => _recovery.Ground(out hit);
+    public bool IsIdle => _recovery != null && _recovery.Active;
 
     private Collider[] _colliders;
     private Rigidbody[] _bodies;
@@ -49,6 +52,25 @@ public class CatRagdoll : MonoBehaviour
 
     private void Awake()
     {
+        transform.localScale = Vector3.one * BodyScale;
+        Physics.SyncTransforms();
+        // The nose projects past the round skull. Cover it separately so the
+        // forehead can still roll along a ramp without catching the side rail.
+        var skull = GetComponentInChildren<SphereCollider>();
+        if (skull)
+        {
+            skull.radius = .33f;
+            var cheeks = skull.gameObject.AddComponent<CapsuleCollider>();
+            cheeks.direction = 0;
+            cheeks.center = new Vector3(0, .047f, .087f);
+            cheeks.height = .945f;
+            cheeks.radius = .267f;
+            var muzzle = skull.gameObject.AddComponent<CapsuleCollider>();
+            muzzle.direction = 0;
+            muzzle.height = .762f;
+            muzzle.center = new Vector3(0, -.125f, .188f);
+            muzzle.radius = .267f;
+        }
         _colliders = GetComponentsInChildren<Collider>(true);
         _bodies = GetComponentsInChildren<Rigidbody>();
         _characterJoints = GetComponentsInChildren<CharacterJoint>(true);
@@ -60,6 +82,24 @@ public class CatRagdoll : MonoBehaviour
 
         foreach (Collider col in _colliders)
         {
+            // Cover the cheeks and torso of the skinned model. The imported
+            // bone colliders were much narrower than the visible silhouette.
+            if (col is BoxCollider body && body.size.x > .2f)
+                body.size = new Vector3(.33f, .301f, .302f);
+            if (col is CapsuleCollider limb)
+            {
+                limb.radius = Mathf.Max(limb.radius, .065f);
+                if (limb.name is "LeftLeg" or "RightLeg")
+                {
+                    limb.center = new Vector3(0, .105f, .033f);
+                    limb.height = .245f;
+                }
+                if (limb.direction == 2)
+                {
+                    limb.height = .48f;
+                    limb.center = Vector3.back * .197f;
+                }
+            }
             _ownColliders.Add(col);
             if (!col.isTrigger && col.sharedMaterial == null)
                 col.sharedMaterial = activeMaterial;
@@ -90,7 +130,14 @@ public class CatRagdoll : MonoBehaviour
 
         ConfigureCharacterJoints();
         IgnoreSelfCollisions();
-        UpdateGroundedState();
+        if (_pelvis != null)
+            _recovery = new CatRecovery(this, _bodies, _colliders);
+    }
+
+    private void Start()
+    {
+        // Start standing, without dropping the loose rig onto the first counter.
+        _recovery?.StandAt(new Vector2(CourseBook.Current.StartX, 0));
     }
 
     private void OnEnable()
@@ -110,7 +157,13 @@ public class CatRagdoll : MonoBehaviour
         if (_pelvis == null || _bodies == null)
             return;
 
-        UpdateGroundedState();
+        _recovery.Tick();
+        IsGrounded = IsIdle || _recovery.Ground(out _);
+        if (IsIdle) return;
+        // Limit speed on multi-storey falls without removing the angular motion
+        // of the limbs or weakening the fans on the way up.
+        float fall = -GetAverageVelocity().y;
+        if (fall > 13.6f) ApplyUniformVelocityChange(Vector3.up * (fall - 13.6f));
         StabilizeLimbsToPlane(Time.fixedDeltaTime);
     }
 
@@ -121,7 +174,7 @@ public class CatRagdoll : MonoBehaviour
 
     public Vector3 GetAverageVelocity()
     {
-        if (_totalMass <= 0f || _bodies == null)
+        if (IsIdle || _totalMass <= 0f || _bodies == null)
             return Vector3.zero;
 
         Vector3 momentum = Vector3.zero;
@@ -156,6 +209,7 @@ public class CatRagdoll : MonoBehaviour
         if (_totalMass <= 0f || _pelvis == null)
             return;
 
+        _recovery.Release();
         float direction = impulseXY.x >= 0f ? 1f : -1f;
         Vector3 averageVelocity = GetAverageVelocity();
 
@@ -179,7 +233,7 @@ public class CatRagdoll : MonoBehaviour
             0f);
 
         ApplyUniformVelocityChange(velocityChange);
-        ApplyPelvisFlipSpin(direction, launchSpin);
+        ApplyFlipSpin(direction, launchSpin);
 
         BounceCountSinceLaunch = 0;
         IsGrounded = false;
@@ -190,6 +244,7 @@ public class CatRagdoll : MonoBehaviour
         if (_totalMass <= 0f || _pelvis == null)
             return;
 
+        _recovery.Release();
         Vector3 avg = GetAverageVelocity();
         float targetX = avg.x * Mathf.Clamp01(horizontalRetention);
         float targetY = Mathf.Min(avg.y, -Mathf.Abs(downwardSpeed));
@@ -199,7 +254,7 @@ public class CatRagdoll : MonoBehaviour
 
         // Gentle forward tuck spin to emphasize the downward pounce.
         float spinDir = Mathf.Abs(avg.x) > 0.2f ? Mathf.Sign(avg.x) : 1f;
-        ApplyPelvisFlipSpin(spinDir, 3.2f);
+        ApplyFlipSpin(spinDir, 3.2f);
     }
 
     public void ApplyPounceDash(float direction, float dashHorizontalSpeed, float minUpwardSpeed)
@@ -208,6 +263,7 @@ public class CatRagdoll : MonoBehaviour
             return;
 
         direction = direction >= 0f ? 1f : -1f;
+        _recovery.Release();
         Vector3 avg = GetAverageVelocity();
 
         float targetX = direction * Mathf.Max(Mathf.Abs(dashHorizontalSpeed), Mathf.Max(0f, avg.x * direction));
@@ -215,20 +271,18 @@ public class CatRagdoll : MonoBehaviour
 
         Vector3 velocityChange = new Vector3(targetX - avg.x, targetY - avg.y, 0f);
         ApplyUniformVelocityChange(velocityChange);
-        ApplyPelvisFlipSpin(direction, 4.5f);
+        ApplyFlipSpin(direction, 4.5f);
     }
 
-    public void FreezeForVictory()
-    {
-        if (_bodies == null)
-            return;
+    public void RestAtGoal(Vector2 feet) => _recovery.SettleAt(feet, true);
 
-        foreach (Rigidbody body in _bodies)
-        {
-            body.linearVelocity = Vector3.zero;
-            body.angularVelocity = Vector3.zero;
-            body.isKinematic = true;
-        }
+    public void Boost(Vector2 velocity)
+    {
+        _recovery.Release();
+        Vector3 change = (Vector3)velocity - GetAverageVelocity();
+        ApplyUniformVelocityChange(change);
+        ApplyFlipSpin(Mathf.Sign(velocity.x), 5f);
+        IsGrounded = false;
     }
 
     internal void NotifyCollision(Collision collision)
@@ -269,7 +323,7 @@ public class CatRagdoll : MonoBehaviour
         }
     }
 
-    private void ApplyPelvisFlipSpin(float direction, float launchSpin)
+    private void ApplyFlipSpin(float direction, float launchSpin)
     {
         if (_pelvis.isKinematic || launchSpin <= 0f)
             return;
@@ -278,11 +332,19 @@ public class CatRagdoll : MonoBehaviour
         float availableSpin = Mathf.Max(0f, _maxSpinSpeed - currentSpin);
         float addedSpin = Mathf.Min(launchSpin * _spinMultiplier, availableSpin);
 
-        if (addedSpin > 0f)
+        if (addedSpin <= 0) return;
+
+        // Rotate about the whole rig's mass center. Neighboring joint anchors
+        // start with matching velocities, so the impulse produces a true tumble.
+        Vector3 center = Vector3.zero;
+        foreach (var body in _bodies)
+            center += body.worldCenterOfMass * (body.mass / _totalMass);
+        var spin = Vector3.back * (direction * addedSpin);
+        foreach (var body in _bodies)
         {
-            _pelvis.AddTorque(
-                Vector3.back * (direction * addedSpin),
-                ForceMode.VelocityChange);
+            Vector3 tangent = Vector3.Cross(spin, body.worldCenterOfMass - center);
+            body.AddForce(tangent, ForceMode.VelocityChange);
+            body.AddTorque(spin, ForceMode.VelocityChange);
         }
     }
 
@@ -316,34 +378,7 @@ public class CatRagdoll : MonoBehaviour
         }
     }
 
-    private void UpdateGroundedState()
-    {
-        if (_pelvis == null)
-        {
-            IsGrounded = false;
-            return;
-        }
-
-        Vector3 probeCenter = _pelvis.position + Vector3.down * _groundCheckOffsetY;
-        int hitCount = Physics.OverlapSphereNonAlloc(
-            probeCenter,
-            _groundCheckRadius,
-            _groundHits,
-            _groundLayers,
-            QueryTriggerInteraction.Ignore);
-
-        for (int i = 0; i < hitCount; i++)
-        {
-            Collider hit = _groundHits[i];
-            if (hit != null && !_ownColliders.Contains(hit))
-            {
-                IsGrounded = true;
-                return;
-            }
-        }
-
-        IsGrounded = false;
-    }
+    private void LateUpdate() => _recovery?.Animate();
 
     private void ConfigureCharacterJoints()
     {
@@ -374,9 +409,9 @@ public class CatRagdoll : MonoBehaviour
 
         _runtimeMaterial = new PhysicsMaterial("CatRagdollRuntime")
         {
-            dynamicFriction = 0.24f,
-            staticFriction = 0.30f,
-            bounciness = 0.30f,
+            dynamicFriction = 0.14f,
+            staticFriction = 0.21f,
+            bounciness = 0.36f,
             frictionCombine = PhysicsMaterialCombine.Minimum,
             bounceCombine = PhysicsMaterialCombine.Maximum
         };

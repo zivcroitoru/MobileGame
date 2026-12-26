@@ -38,6 +38,7 @@ public class SwipeLaunchVfx : MonoBehaviour
     private TrailRenderer _flightTrail;
     private ParticleSystem _puffSystem;
     private ParticleSystem _sparkSystem;
+    private ParticleSystem _windSystem;
 
     private bool _swiping;
     private Vector2 _currentScreenPos;
@@ -99,10 +100,10 @@ public class SwipeLaunchVfx : MonoBehaviour
         if (_sparkSystem != null)
             Destroy(_sparkSystem.gameObject);
 
+        if (_windSystem != null)
+            Destroy(_windSystem.gameObject);
         if (_discMaterial != null) Destroy(_discMaterial);
         if (_sparkMaterial != null) Destroy(_sparkMaterial);
-        if (_discTexture != null) Destroy(_discTexture);
-        if (_sparkTexture != null) Destroy(_sparkTexture);
     }
 
     private void LateUpdate()
@@ -283,6 +284,7 @@ public class SwipeLaunchVfx : MonoBehaviour
 
     private void HandleHardImpact(Vector3 contactPoint, Vector3 contactNormal, float impactSpeed)
     {
+        PawSound.Play(PawSound.Cue.Land, Mathf.Lerp(.84f, 1.12f, impactSpeed / 14f));
         if (_sparkSystem == null || _puffSystem == null)
             return;
 
@@ -349,6 +351,46 @@ public class SwipeLaunchVfx : MonoBehaviour
         _sparkSystem.Emit(ep, 1);
     }
 
+    internal void SpringPop(Vector3 point) =>
+        EmitStarburst(point, 6, 1.65f, PawArt.ColorOf(0xFFE780));
+
+    internal void Wind(Vector2 center, Vector2 boost, int count, bool surge)
+    {
+        if (!_windSystem)
+        {
+            _windSystem = CreateParticlePool("VFX_Airflow", _discMaterial, 192, 12);
+            var main = _windSystem.main;
+            main.gravityModifier = 0;
+            main.startSize3D = true;
+        }
+
+        // Wall fans blow across the room. Their extra upward kick counters gravity.
+        bool vertical = boost.x == 0;
+        Vector2 axis = vertical ? Vector2.up : Vector2.right * Mathf.Sign(boost.x);
+        Vector2 across = Vector2.Perpendicular(axis);
+        for (int i = 0; i < count; i++)
+        {
+            float lane = Random.Range(-.55f, .55f);
+            float speed = Random.Range(2.7f, 4.2f) * (surge ? 1.65f : 1);
+            bool mote = Random.value < .27f;
+            float width = mote ? .075f : Random.Range(.045f, .105f);
+            float length = mote ? width : Random.Range(.38f, .92f);
+            var ep = new ParticleSystem.EmitParams
+            {
+                position = (Vector3)(center + axis * Random.Range(.29f, .5f) + across * lane) + Vector3.back * .24f,
+                velocity = axis * speed + across * (lane * .6f + Random.Range(-.19f, .19f)),
+                startSize3D = new Vector3(width, length, 1),
+                rotation = vertical ? 0 : 90,
+                startLifetime = Random.Range(.42f, .66f) * (surge ? .8f : 1),
+                startColor = new Color(.85f, .98f, 1, mote ? .85f : surge ? .57f : .34f)
+            };
+            _windSystem.Emit(ep, 1);
+        }
+    }
+
+    public void Burst(Vector3 point, Color tint) =>
+        EmitStarburst(point + Vector3.back * .4f, 14, 2f, tint);
+
     private void EmitStarburst(Vector3 worldPos, int count, float speedScale, Color tint)
     {
         if (_sparkSystem == null)
@@ -386,8 +428,8 @@ public class SwipeLaunchVfx : MonoBehaviour
 
     private void BuildRuntimeMaterials()
     {
-        _discTexture = CreateSoftDiscTexture(64);
-        _sparkTexture = CreateStarSparkTexture(64);
+        _discTexture = PawArt.Disc.texture;
+        _sparkTexture = Resources.Load<Sprite>("PawPathUI/Spark").texture;
 
         Shader fallbackShader = Shader.Find("Universal Render Pipeline/Particles/Unlit")
                              ?? Shader.Find("Sprites/Default");
@@ -546,72 +588,6 @@ public class SwipeLaunchVfx : MonoBehaviour
         renderer.sortingOrder = sortingOrder;
 
         return ps;
-    }
-
-    private static Texture2D CreateSoftDiscTexture(int size)
-    {
-        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
-        {
-            name = "SwipeSoftDisc",
-            wrapMode = TextureWrapMode.Clamp,
-            filterMode = FilterMode.Bilinear
-        };
-
-        var pixels = new Color32[size * size];
-        float center = (size - 1) * 0.5f;
-        float invRadius = 1f / center;
-
-        for (int y = 0; y < size; y++)
-        {
-            for (int x = 0; x < size; x++)
-            {
-                float dx = (x - center) * invRadius;
-                float dy = (y - center) * invRadius;
-                float dist = Mathf.Sqrt(dx * dx + dy * dy);
-                float alpha = Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(0.18f, 0.98f, dist));
-                byte a = (byte)Mathf.RoundToInt(alpha * 255f);
-                pixels[y * size + x] = new Color32(255, 255, 255, a);
-            }
-        }
-
-        tex.SetPixels32(pixels);
-        tex.Apply(false, true);
-        return tex;
-    }
-
-    private static Texture2D CreateStarSparkTexture(int size)
-    {
-        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
-        {
-            name = "SwipeStarSpark",
-            wrapMode = TextureWrapMode.Clamp,
-            filterMode = FilterMode.Bilinear
-        };
-
-        var pixels = new Color32[size * size];
-        float center = (size - 1) * 0.5f;
-        float invRadius = 1f / center;
-
-        for (int y = 0; y < size; y++)
-        {
-            for (int x = 0; x < size; x++)
-            {
-                float ax = Mathf.Abs(x - center) * invRadius;
-                float ay = Mathf.Abs(y - center) * invRadius;
-                float rad = Mathf.Sqrt(ax * ax + ay * ay);
-
-                // 4-point concave star diamond + bright circular core.
-                float star = Mathf.Clamp01(1f - (Mathf.Pow(ax, 0.6f) + Mathf.Pow(ay, 0.6f)) * 0.95f);
-                float core = Mathf.Clamp01(1f - rad * 2.2f);
-                float alpha = Mathf.Clamp01(Mathf.Max(star * star * 1.35f, core)) * Mathf.Clamp01((1f - rad) * 3f);
-                byte a = (byte)Mathf.RoundToInt(alpha * 255f);
-                pixels[y * size + x] = new Color32(255, 255, 255, a);
-            }
-        }
-
-        tex.SetPixels32(pixels);
-        tex.Apply(false, true);
-        return tex;
     }
 
     private static Vector2 Rotate2D(Vector2 v, float radians)

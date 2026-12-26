@@ -396,7 +396,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &83882961
 RectTransform:
   m_ObjectHideFlags: 0
@@ -6695,7 +6695,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1682448025
 RectTransform:
   m_ObjectHideFlags: 0
@@ -8151,11 +8151,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f92231c412f7ecd43a931994c8b78c3c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::TapToPush3D
-  _horizontalImpulse: 42
-  _upwardImpulse: 54
+  _horizontalImpulse: 26.5
+  _upwardImpulse: 44
   _maxSpeed: 9.8
   _maxUpwardSpeed: 10.8
-  _launchSpin: 7.5
+  _launchSpin: 8.65
   _tapCooldown: 0.22
   _minimumSwipeScreenHeight: 0.035
   _fullPowerSwipeScreenHeight: 0.24
@@ -9094,6 +9094,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game::LevelGoal
   _catPelvis: {fileID: 1996814803}
   _result: {fileID: 459630391}
+  _previewObjects:
+  - {fileID: 1359143019}
+  - {fileID: 1855287433}
+  - {fileID: 1932961700}
+  - {fileID: 1932961710}
+  - {fileID: 1932961720}
+  - {fileID: 1932961730}
+  - {fileID: 1932961740}
+  - {fileID: 1932961750}
+  - {fileID: 1932961760}
+  - {fileID: 1932961780}
 --- !u!1 &1932961780
 GameObject:
   m_ObjectHideFlags: 0

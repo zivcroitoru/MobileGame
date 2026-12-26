@@ -4,7 +4,31 @@
 **Course:** Mobile Game Development, Shenkar
 
 ## The game in one sentence
-Paw Path is a casual physics-based puzzle game where players swipe to launch hungry pets toward food bowls, earn treats, and return daily to unlock new pets and accessories.
+Launch a tumbling kitten through 35 connected rooms across five courses, catch fish and reach the food bowl.
+
+## Playing the campaign
+
+Tap the left or right half to jump that way, or swipe to aim. In midair, tap or swipe down to dive, or swipe sideways to dash. The kitten tumbles through connected drops and slides down banks. After coming to rest on a flat ledge with enough room to stand, it turns toward the next opening or the bowl. Tap or swipe to launch again.
+
+| Course | Rooms | Route | One-use booster |
+| --- | ---: | --- | --- |
+| Kitchen Counter | 5 | Bank off the tilted counter, fall through the hatch and slide toward the bowl | None |
+| Living Room Sofa | 6 | Chain three pairs of wide trapdoors and bounce off the sofa cushion | Fish magnet |
+| Backyard Patio | 7 | Ride fans upward, pass a sliding gate and catch the moving bowl | Fish magnet |
+| Neon Arcade | 8 | Start on the right, dodge three spinners and bank off the slopes | Slow motion |
+| Moonlit Loft | 9 | Link two long drops, cross the sliding gate and catch the final fan | Slow motion |
+
+The first visit to the kitchen shows a swipe example. In the living room, the game briefly slows so you can tap to dive. The lightning bolt marks a charged air move. Tap the question mark on Home or in the pause menu to review the controls. **Home → ? → Play tutorial** starts the kitchen and re-enables all four first-use prompts. It keeps coins, upgrades, best ratings and unlocked courses.
+
+Fish magnet and Slow motion each get an introduction the first time they become available. Both are free. Tap either icon under **Free boosts** in the shop to preview it. During a run, tap the booster after launch to use its single charge. The countdown lasts five seconds and stops while paused. Fish magnet extends pickup distance from 0.98 to 2.5 world units. Slow motion runs the simulation at 48% speed. Retrying restores the charge.
+
+Each course has three fish. Reaching the bowl earns at least one star, two fish earn two stars and all three earn three stars. Each awarded star adds five coins. Catching a fish within 1.75 seconds of launch after a bounce scores a bank shot worth another five coins. Levels shows the best rating per course.
+
+The paw-print coins in the wallet and the shop use the same saved balance. The gear on Home opens Settings, with separate controls for effects and music plus credits. Both preferences persist. The kitchen and living room continue the home groove. The patio and loft share a quieter loop, and the arcade has its own beat. Retries keep the music playing.
+
+The cutaway uses three lighting treatments in `RoomSurface.shader`. Furniture picks up the wall colour, interactive surfaces retain brighter edges and the cat has a warm rim. The camera absorbs short vertical movements before following longer drops. Room heights, opening widths and slopes vary along each route. Banks use the same angle for their surface and collision shape. A hard landing swings trapdoors open faster and gives cushions more lift. Hinges stay open until the kitten clears the blades.
+
+The Level scene keeps the old maze as an editor preview. At runtime, `LevelGoal` hides it and builds the selected course from `CourseBook`, `PawCourse`, `CourseScenery` and `CourseDecor`. The `PawKit` catalog links to the KayKit and Kenney models. The stage picker uses in-engine screenshots. See [CREDITS.md](CREDITS.md) for sources and licenses. The optional FPS overlay uses the `PAW_PATH_FPS` scripting define.
 
 ## Architecture (Milestone 3)
 ![Architecture Diagram](docs/architecture.png)
@@ -13,18 +37,18 @@ Paw Path is a casual physics-based puzzle game where players swipe to launch hun
 - **Services & Init Order:** `Bootstrap` initializes `1. Services.Save` (`ISaveService` → `PlayerPrefsSaveService`), then `2. Services.Config` (`ConfigService` with `EconomyConfig`), then `3. Services.Settings` (`ISettingsService` → `SettingsService`), before loading `Home`.
 - **Assemblies:** `Game` references `Services`, `Unity.TextMeshPro`, and `Unity.InputSystem`; `Services` has zero references and never touches `Game`.
 
-## Milestone 4: UI and economy
+## UI and economy
 
-- Enter Play Mode from `Assets/Scenes/Bootstrap.unity`. Home opens with Play, Upgrades, the saved coin balance and an audio toggle.
-- The HUD shows the saved wallet and furthest horizontal progress toward the course goal. Pause offers Resume, Retry and Home.
-- The reward boost adds coins to each win. Prices and reward values come from `Assets/Settings/EconomyConfig.asset`. Coin balances and purchases use the existing save service.
-- Reaching the goal opens Level Complete and awards the run's coins once. Retry starts another attempt at the same level number. Next Level starts the next numbered run of the current course, which is the only course in the build. Home's Play starts the highest unlocked number.
+- Enter Play Mode from `Assets/Scenes/Bootstrap.unity`. On Home, tap the map to pick a level, the green play button to resume the campaign or the storefront to open the shop.
+- The HUD shows the wallet, stars, furthest progress and the direction of the bowl. The pre-launch shop shows the same permanent upgrade and free booster previews as the storefront on Home. After launch the gear becomes Pause, with a separate restart shortcut.
+- The permanent reward boost adds 10 coins per win. The first purchase costs 100 coins and raises the base win reward from 40 to 50. The next costs 150. Stars and bank shots pay extra. Tap the paw coin total on the results screen to see each source of earnings. Prices and reward values come from `Assets/Settings/EconomyConfig.asset`. Coin balances and purchases use the existing save service.
+- Reaching the goal awards the run’s coins once. Tap the circular arrow to retry, the house to go home or the green button to play the next level. After the loft, the green button opens the map.
 - Home, the HUD and dialog controls use a 1080 × 1920 uGUI reference canvas and follow the device safe area. See [asset credits](CREDITS.md) for the imported artwork and adaptive launcher icon.
 
 - [Paw Path Economy Sheet](https://docs.google.com/spreadsheets/d/1IdBvFvmOmEKmR6OERU41mmjjL7zqFvws/edit?usp=sharing&ouid=114859143678000248323&rtpof=true&sd=true)
 - **Check 1:** First upgrade within the first session — Yes.
 - **Check 2:** Upgrades 2–4 within 1–3 sessions each — Yes.
-- **Balancing assumption:** 3 wins and 1 loss per session; 130 coins earned per session (no daily gift or consumable sinks implemented yet).
+- **Original Milestone 4 balancing assumption before stars:** 3 wins and 1 loss per session; 130 coins earned per session (no daily gift or consumable sinks implemented yet).
 
 ## Milestone 2: Greybox Screens & Android Build
 * **Phone Screen Recording (Home to Level to Home):** [Watch Video](HW2/Video.mp4)

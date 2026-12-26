@@ -1,0 +1,225 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4175fe95fa94ef488e4ae0ae2ee8685, type: 3}
+  m_Name: PawKit
+  m_EditorClassIdentifier: Game::PawKit
+  Pieces:
+  - Model: {fileID: 919132149155446097, guid: 5e7f6783492a32c49b961de6d19aa856, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: 0d21dba70bfb75f4e941cdbf3f81c732, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: 17d8cb3325d918c4a8b95f943eb0d8f5, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: e1b3323feca48fe40896fa012b5a572f, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: d02a7eefba6f82b45993583920840827, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: 877bbd694a49e9b41aacafc82dcc0c19, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: e2dc928bd2a92084dbe1526387817d2a, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: b85a22f51748da14890cfde47cc351ed, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: bcf0d3bfc0c0bf44fba17264a21b792f, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: 328e8ba1f7aa0eb4ca19453d63e709c2, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: c8b0935412ae0a54892d38eeb6f6a935, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: 95b849c4006092449b269fd3963de130, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: 263a619bdc0a3594c9b4a56a1362bbbe, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: 09aeb77379dfea748b2a8876bde593ab, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: c40976eadca403e4e9b9f62b83ded1b6, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: 3b56443d2ae9163428787c263115e88d, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: ebfcbfabbf267cc4a93f003f28c9f386, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: b5700a8486c941549b8bdc287ae1cafc, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: 33257438eee30d94daea7f10fbd13b86, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: 09a9a0a2740363145a6bbc3f8d2fd062, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: aa889e85fcf472b4093533395bfd777c, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: 4e72c11658ead9b428d71d5a6dccd65d, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: f1d5e1bbb18083148a256569ac890044, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: 12afab5cb1c5e6e4fad91987b0a31b36, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: 4b806872cbc09884596a4258e2df09e2, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 3c58a6ed20aaef44aade8c31e4f089e9, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: c7cec44be7369b94e86822069a0c4ecd, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: e6169270bc53d01489bb8e2fa487c6b2, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 87a6fc40e4127cf4486278d1777e68b7, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 9af182229858c654a94238e0b593036a, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: aba1350a335d0d3479c22a8f1a5fad1f, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 151851d2ff1726e45bc1179b5c32796d, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: b684ff6b577c1ab41b9c1784df9d8ebc, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 83e9877bb1319584b8ef869cd079db66, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: ed7fdd9f4960d6a40887af984ba7bd31, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 2af9aa8ea139bc941b89cc160bb83a2e, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 2c09545f92b56284e86f7cffb041f3d8, type: 3}
+    Palette: {fileID: 2800000, guid: 80d6501b98ae0374b91bb2247286907b, type: 3}
+  - Model: {fileID: 919132149155446097, guid: f4874ad5b765b584e9038750ab30218c, type: 3}
+    Palette: {fileID: 2800000, guid: 80d6501b98ae0374b91bb2247286907b, type: 3}
+  - Model: {fileID: 919132149155446097, guid: da0ed144f21b8504998f0ff9a6458216, type: 3}
+    Palette: {fileID: 2800000, guid: 80d6501b98ae0374b91bb2247286907b, type: 3}
+  - Model: {fileID: 919132149155446097, guid: 707c7f32741e10b42b1e6f0d0f1a923e, type: 3}
+    Palette: {fileID: 2800000, guid: 80d6501b98ae0374b91bb2247286907b, type: 3}
+  - Model: {fileID: 919132149155446097, guid: 272e50c5bcb700b4f84916bb011b7882, type: 3}
+    Palette: {fileID: 2800000, guid: 80d6501b98ae0374b91bb2247286907b, type: 3}
+  - Model: {fileID: 919132149155446097, guid: e37f7bf84eb2bc94893e8fbca4f9c5e0, type: 3}
+    Palette: {fileID: 2800000, guid: 80d6501b98ae0374b91bb2247286907b, type: 3}
+  - Model: {fileID: 919132149155446097, guid: 5f94aa3806157c044a246ccde1602835, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 362583b6f1a25e541b5f4782793384cc, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: c4650a7143bd23946b46e648da8330c3, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 3ea5f48c2a9b3d242a4bd49dd80a84b8, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: d52057ff96ed43145af39229de8a22e6, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 45963290559a1cd4cb787c0d6e5275d3, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 00920db855361814299fdab67e516a06, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 2bf8200ea9c3310449dd31d4371c96a1, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 37fc6e0548fe29149b1e0ff24babb799, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 173e6b677974f7345be4b45f5efb8fa2, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: f2b46eafdb4b0d7428844a36276ab47f, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 67091ef33183ac04a9890fbe0dd5a233, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 2df0acd32aebb6146b23dd4236089bfd, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: bd6c48a2d8ee056489ef8e3eef5bd77e, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 9c02c78fb7a50704991c115db1f154e5, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 8dcee06863952be4790997ec112c8ec5, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 04fc192e114ac7c44a7b7907b952d802, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 64605cc09e0ede144b5bb6814b730e7d, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 189243cbc415260429b8e4213eababff, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: ddfc510f4de61244d86ba926f7b66a73, type: 3}
+    Palette: {fileID: 2800000, guid: a7a9be7a93cd1a1429f449d41e1aecb0, type: 3}
+  - Model: {fileID: 919132149155446097, guid: ce6891518c0f91e45a02c965268484a3, type: 3}
+    Palette: {fileID: 2800000, guid: a7a9be7a93cd1a1429f449d41e1aecb0, type: 3}
+  - Model: {fileID: 919132149155446097, guid: f7e5f6d5b7450494488a16a52061ce05, type: 3}
+    Palette: {fileID: 2800000, guid: a7a9be7a93cd1a1429f449d41e1aecb0, type: 3}
+  - Model: {fileID: 919132149155446097, guid: dc7644ae81897384ba134d6f892b9bdd, type: 3}
+    Palette: {fileID: 2800000, guid: a7a9be7a93cd1a1429f449d41e1aecb0, type: 3}
+  - Model: {fileID: 919132149155446097, guid: 3d8361c1498f0f24c9c773f690d3de78, type: 3}
+    Palette: {fileID: 2800000, guid: a7a9be7a93cd1a1429f449d41e1aecb0, type: 3}
+  - Model: {fileID: 919132149155446097, guid: f01c64f6bfbee214fbbb766da5b90c92, type: 3}
+    Palette: {fileID: 2800000, guid: 02eed19158d41af4d815b321b9092f7a, type: 3}
+  - Model: {fileID: 919132149155446097, guid: 1c9a223d4a4c49228b58f7f6eb9287d4, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: a88aaa8a4ef542668a4484472caa3b5e, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 1d8a078348c64ed7b5bfbce234d351ee, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 73be1106ebc6456d8063c08b2a4ab270, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: ab02db8ea1c54527a4c6e967456ff457, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 215bff6fa1354178850b1e26ca304a00, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 15153ae4982c4acfbdd0ec411c3e5712, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: a0d2179490434e53ba2cd3790e94c736, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 5fa4b673747a45298761a01f57d01ef7, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: ccfd6a4d35c742e583582530836eaef0, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 229528d8ce5745e8aa423a5456f4bb78, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: f72c548250f54b8c87b748a769465b43, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 7f7db747c099492d964e7edfea9f64d1, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 83f7e505b9844115ab2804b8d14bb883, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 89e231bedad34ea99f313e637e9e8bc4, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: ae633886aa0a4bca9d3fb1febc687cc6, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 4c522db348da4a82b3aea2490a2ca357, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: e321d4dabe4c4f25939e32732bcebb81, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 1785598d085a4a1889a397b8ac318880, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 3bee66606a02473dafebcedba7f22bcc, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: e0f4902bf89c4adfaeb376f1188d4ae1, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 3cf97af84d0b4213a02fad35c357d43b, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: d1bb5713bba24f329c8a3590c871a4a5, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 15a90760edfe480b979766c05e504831, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 418690cf4ec045a483f7a57f2c23a041, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 26c0ce610dd747b2be406ecd10c908a9, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 60eb18dd8cc241b487a0696fab637ce2, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 98ab055717de4cc7ba6da1c1f5905524, type: 3}
+    Palette: {fileID: 2800000, guid: 80d6501b98ae0374b91bb2247286907b, type: 3}
+  - Model: {fileID: 919132149155446097, guid: 0229352c65d646c384b394ad784dc7ec, type: 3}
+    Palette: {fileID: 2800000, guid: 80d6501b98ae0374b91bb2247286907b, type: 3}
+  - Model: {fileID: 919132149155446097, guid: 42e172cbb8f951d4fa8219883e831673, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: fa56002f4d60e59469ed9c912ee9f266, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 05652e5e87af4cc8819b32ee509d2f30, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 0afe6604c15648728acb230ad9849cc5, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 96a09c419fa044439093b6e4978b2173, type: 3}
+    Palette: {fileID: 0}
+  - Model: {fileID: 919132149155446097, guid: 38b71ee7d70740338535e80fb81131ce, type: 3}
+    Palette: {fileID: 0}
+  Skies:
+  - {fileID: 2800000, guid: cbb59bd32c2c10c44b068363de5ce550, type: 3}
+  - {fileID: 2800000, guid: ed0172b6b026d954f9dc924389efbb7c, type: 3}
+  - {fileID: 2800000, guid: dec205d1b7e0f854ea615afdceb5229a, type: 3}
+  - {fileID: 2800000, guid: ccc402fc21300c243bdd1e711d7a147c, type: 3}
+  Cat: {fileID: 2777180684130930147, guid: bdbf811528419b540805cf14dec86df5, type: 3}

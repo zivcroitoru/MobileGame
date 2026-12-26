@@ -5,6 +5,9 @@ public class LevelGoal : MonoBehaviour
     [SerializeField] private Rigidbody _catPelvis;
     [SerializeField] private LevelResultController _result;
 
+    [SerializeField] private GameObject[] _previewObjects;
+    public PawCourse Course { get; private set; }
+
     private CatRagdoll _catRagdoll;
     private bool _triggered;
 
@@ -13,8 +16,19 @@ public class LevelGoal : MonoBehaviour
 
     private void Awake()
     {
-        if (_catPelvis != null)
-            _catRagdoll = _catPelvis.GetComponentInParent<CatRagdoll>();
+        if (!_catPelvis) return;
+        _catRagdoll = _catPelvis.GetComponentInParent<CatRagdoll>();
+        foreach (var preview in _previewObjects)
+            if (preview) preview.SetActive(false);
+
+        GetComponent<MeshRenderer>().enabled = false;
+        transform.position = CourseBook.Current.Goal + Vector2.up * .5f;
+        transform.localScale = new Vector3(1.22f, 1.06f, 1.5f);
+        Course = new GameObject("Paw Path - " + CourseBook.Current.Name).AddComponent<PawCourse>();
+        var body = gameObject.AddComponent<Rigidbody>();
+        body.isKinematic = true;
+        body.interpolation = RigidbodyInterpolation.Interpolate;
+        Course.Build(_catRagdoll, body);
     }
 
     private void OnTriggerEnter(Collider other)
@@ -33,6 +47,7 @@ public class LevelGoal : MonoBehaviour
             return;
 
         _triggered = true;
-        _result.Win();
+        Course.Celebrate();
+        _result.Win(Mathf.Max(1, Course.Stars), Course.BankShots);
     }
 }

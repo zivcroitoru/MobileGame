@@ -21,6 +21,7 @@ public sealed class PawPathFPSCounter : MonoBehaviour
     private float _lastScale = -1f;
     private Rect _lastSafeArea;
 
+#if PAW_PATH_FPS
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Install()
     {
@@ -31,6 +32,8 @@ public sealed class PawPathFPSCounter : MonoBehaviour
         monitor.AddComponent<PawPathFPSCounter>();
         DontDestroyOnLoad(monitor);
     }
+
+#endif
 
     private void Awake()
     {

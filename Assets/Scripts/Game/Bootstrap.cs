@@ -23,6 +23,9 @@ public class Bootstrap : MonoBehaviour
         Services.Save = new PlayerPrefsSaveService();
         Services.Config = new ConfigService(economyConfig);
         Services.Settings = new SettingsService(Services.Save);
+        gameObject.AddComponent<PawSound>();
+        // Register application lifecycle callbacks.
+        gameObject.AddComponent<AppLifecycle>();
 
         Debug.Log("Bootstrap: services ready");
         SceneManager.LoadScene("Home");
