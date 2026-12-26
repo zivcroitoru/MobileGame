@@ -77,10 +77,10 @@ public sealed partial class PawCourse
                 Prop("kitchenBlender", 2.31f, .92f, .63f, 0, .36f, .38f);
                 break;
             case 2:
-                Prop("kitchenFridge", 3.85f, 0, 2.28f, 0, 1.06f, .86f);
-                Prop("kitchenBar", 2.34f, 0, .83f, 0, 1.72f, .72f);
-                Prop("kitchenCoffeeMachine", 2.02f, .83f, .72f, 0, .71f, .61f);
-                Prop("cup-coffee", 2.78f, .83f, .28f);
+                Prop("kitchenFridge", -.42f, 0, 2.28f, 0, 1.06f, .86f);
+                Prop("kitchenBar", 1.02f, 0, .83f, 0, 1.72f, .72f);
+                Prop("kitchenCoffeeMachine", .7f, .83f, .72f, 0, .71f, .61f);
+                Prop("cup-coffee", 1.46f, .83f, .28f);
                 break;
             case 3:
                 Window(.42f, 3.38f, 2.01f);
@@ -100,7 +100,7 @@ public sealed partial class PawCourse
         {
             case 0:
                 Window(.59f, 2.02f, 2.13f);
-                Prop("loungeSofa", .58f, 0, 1.11f, 0, 2.7f, .98f);
+                Prop("loungeSofa", 3.2f, 0, 1.11f, 0, 2.6f, .98f);
                 break;
             case 1:
                 Window(.07f, 2.31f, 1.41f);
@@ -111,7 +111,7 @@ public sealed partial class PawCourse
                 break;
             case 3:
                 Prop("speaker", -.43f, 0, 1.18f, 0, .66f, .58f);
-                Prop("speaker", 4.03f, 0, 1.18f, 0, .66f, .58f);
+                Prop("speaker", .85f, 0, 1.18f, 0, .66f, .58f);
                 break;
             case 4:
                 Window(3.37f, 2.26f, 1.79f);
@@ -174,8 +174,8 @@ public sealed partial class PawCourse
                 Prop("meteor_detailed", 3.73f, 2.77f, .87f, 0, .91f, .89f);
                 break;
             case 4:
-                Prop("cabinetTelevision", .24f, 0, .81f, 0, 2.1f, .85f);
-                Prop("radio", .31f, .81f, .73f);
+                Prop("cabinetTelevision", 3.3f, 0, .81f, 0, 2.1f, .85f);
+                Prop("radio", 3.37f, .81f, .73f);
                 break;
             case 5:
                 Window(3.42f, 2.18f, 1.79f);
@@ -200,7 +200,7 @@ public sealed partial class PawCourse
                 Prop("bedSingle", .49f, 0, .87f, 90, .93f, 2.63f);
                 break;
             case 1:
-                Prop("bookcaseOpen", .06f, 0, 2.47f, 0, 1.59f, .58f);
+                Prop("bookcaseOpen", 3.6f, 0, 2.47f, 0, 1.59f, .58f);
                 break;
             case 2:
                 Window(-.02f, 2.03f, 1.36f);
@@ -209,12 +209,12 @@ public sealed partial class PawCourse
                 Prop("kitchenCabinetUpperDouble", 3.34f, 1.99f, .75f, 0, 1.89f, .53f, 2.32f);
                 break;
             case 4:
-                Prop("loungeChair", 3.36f, 0, 1.37f, -19, 1.39f, .78f);
-                Prop("lampRoundFloor", 1.91f, 0, 2.16f, 0, .67f, .68f);
+                Prop("loungeChair", .8f, 0, 1.37f, -19, 1.39f, .78f);
+                Prop("lampRoundFloor", -.5f, 0, 2.16f, 0, .67f, .68f);
                 break;
             case 5:
-                Prop("stairsOpen", .42f, 0, 2.12f, 0, 2.58f, .8f);
-                Window(3.52f, 3.09f, 1.46f);
+                Prop("stairsOpen", 3.2f, 0, 2.12f, 0, 2.58f, .8f);
+                Window(.2f, 2.4f, 1.46f);
                 break;
             case 6:
                 Prop("plantSmall1", -.54f, 0, .91f, 0, .55f, .49f);

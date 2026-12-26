@@ -7,7 +7,7 @@ using static PawPathUIFactory;
 public partial class PawPathUI
 {
     private const string SwipeSeen = "guide_launch";
-    private const string DiveSeen = "guide_dive";
+    private const string DiveSeen = "guide_smash";
     private const string MagnetSeen = "guide_magnet", SlowSeen = "guide_slow";
     private string BoosterSeen => UsesMagnet ? MagnetSeen : SlowSeen;
     private RectTransform _intro, _finger, _slideTitle, _shopTab, _airTip;
@@ -29,7 +29,7 @@ public partial class PawPathUI
         trim.effectDistance = new Vector2(6, 6);
         Headline(_shopTab, "SHOP", 48, Center, -5, -4, 165, 62);
         bool teachLaunch = level == 1 && Services.Save.GetInt(SwipeSeen) == 0;
-        _teachDive = level == 2 && Services.Save.GetInt(DiveSeen) == 0;
+        _teachDive = level == 1 && Services.Save.GetInt(DiveSeen) == 0;
         float y = teachLaunch ? 242 : 198;
         var tip = Place("Launch hint", _intro, Bottom, 0, y, 784, 207);
         if (teachLaunch)
@@ -49,11 +49,11 @@ public partial class PawPathUI
         {
             string title = level switch
             {
-                1 => "Aim for the fish",
-                2 => "Swipe midair to dash",
-                3 => "Ride the fans",
+                1 => "Hop the walls",
+                2 => "Dash through bricks",
+                3 => "Ride up, dash out",
                 4 => "Dodge the spinners",
-                _ => "Time the gate"
+                _ => "Smash your way down"
             };
             Headline(tip, title, 67, Center, 0, 0, 837, 100);
         }
@@ -176,14 +176,14 @@ public partial class PawPathUI
             _airTime -= Time.unscaledDeltaTime;
             if (_airTime <= 0 || !_push.CanUseAirMove) EndAirLesson();
         }
-        else if (_teachDive && _push.CanUseAirMove && _boostLeft <= 0)
+        else if (_teachDive && _goal.Course.OverHatch && _push.CanUseAirMove && _boostLeft <= 0)
         {
             _teachDive = false;
             _airTime = 1.2f;
             _lessonSpeed = Time.timeScale;
             Time.timeScale = _lessonSpeed * .35f;
             _airTip = Place("Air lesson", _safeArea, Bottom, 0, 392, 565, 114);
-            Banner(_airTip, "TAP TO DIVE!", Center, 0, 0, 530, 98);
+            Banner(_airTip, "TAP TO SMASH!", Center, 0, 0, 530, 98);
             Icon(_airTip, "Touch", Center, 237, -47, 122, 122);
             Services.Save.SetInt(DiveSeen, 1);
         }
@@ -211,7 +211,7 @@ public partial class PawPathUI
     {
         var card = _dialogs.Modal("How to play", 1188);
         GuideRow(card, 350, "Touch", "Jump", "Tap either side or swipe to aim.");
-        GuideRow(card, 156, "Lightning", "In the air", "Tap to dive. Swipe sideways to dash.");
+        GuideRow(card, 156, "Lightning", "In the air", "Tap to dive through floors. Swipe to dash through walls.");
         GuideRow(card, -38, "Fish", "Reach the bowl", "Two fish earn two stars. Three earn three.");
         GuideRow(card, -232, "Stars", $"Bank shot   +{LevelPayout.StarBonus}", "Bounce, then catch a fish within 1.75s of launch.");
         Dismiss(card, _frozen ? PauseOptions : _dialogs.CloseModal);

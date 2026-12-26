@@ -42,13 +42,23 @@ public class CatRagdoll : MonoBehaviour
     private float _totalMass;
     private float _planeZ;
     private double _lastImpactTime;
+    private double _pounceEnds;
+    private Vector2 _pounce;
+    private float _slowTime;
 
     public Rigidbody Pelvis => _pelvis;
     public float TotalMass => _totalMass;
     public bool IsGrounded { get; private set; }
     public int BounceCountSinceLaunch { get; private set; }
 
+    // Direction of a recent dive or dash. Zero once its force is spent.
+    public Vector2 Pounce => Time.timeAsDouble < _pounceEnds ? _pounce : Vector2.zero;
+    // A swipe needs something to push off: a floor, or any perch the cat has settled on.
+    public bool HasFooting => IsGrounded || _slowTime > .12f;
+
     public event Action<Vector3, Vector3, float> HardImpact;
+    // Springs, fans and smashed bricks.
+    public event Action Boosted;
 
     private void Awake()
     {
@@ -159,6 +169,7 @@ public class CatRagdoll : MonoBehaviour
 
         _recovery.Tick();
         IsGrounded = IsIdle || _recovery.Ground(out _);
+        _slowTime = GetAverageVelocity().sqrMagnitude < 1f ? _slowTime + Time.fixedDeltaTime : 0f;
         if (IsIdle) return;
         // Limit speed on multi-storey falls without removing the angular motion
         // of the limbs or weakening the fans on the way up.
@@ -237,6 +248,8 @@ public class CatRagdoll : MonoBehaviour
 
         BounceCountSinceLaunch = 0;
         IsGrounded = false;
+        _slowTime = 0f;
+        _pounceEnds = 0;
     }
 
     public void ApplyPounceDrop(float downwardSpeed, float horizontalRetention = 0.25f)
@@ -255,6 +268,7 @@ public class CatRagdoll : MonoBehaviour
         // Gentle forward tuck spin to emphasize the downward pounce.
         float spinDir = Mathf.Abs(avg.x) > 0.2f ? Mathf.Sign(avg.x) : 1f;
         ApplyFlipSpin(spinDir, 3.2f);
+        StartPounce(Vector2.down);
     }
 
     public void ApplyPounceDash(float direction, float dashHorizontalSpeed, float minUpwardSpeed)
@@ -272,6 +286,13 @@ public class CatRagdoll : MonoBehaviour
         Vector3 velocityChange = new Vector3(targetX - avg.x, targetY - avg.y, 0f);
         ApplyUniformVelocityChange(velocityChange);
         ApplyFlipSpin(direction, 4.5f);
+        StartPounce(Vector2.right * direction);
+    }
+
+    private void StartPounce(Vector2 direction)
+    {
+        _pounce = direction;
+        _pounceEnds = Time.timeAsDouble + .6;
     }
 
     public void RestAtGoal(Vector2 feet) => _recovery.SettleAt(feet, true);
@@ -283,6 +304,8 @@ public class CatRagdoll : MonoBehaviour
         ApplyUniformVelocityChange(change);
         ApplyFlipSpin(Mathf.Sign(velocity.x), 5f);
         IsGrounded = false;
+        _pounceEnds = 0;
+        Boosted?.Invoke();
     }
 
     internal void NotifyCollision(Collision collision)

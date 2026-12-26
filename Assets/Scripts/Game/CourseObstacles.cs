@@ -5,12 +5,10 @@ using static CourseBook;
 // PawCourse drives these methods in the original physics and animation order.
 internal sealed class CourseObstacles
 {
-    private sealed class Paddle
+    private sealed class Spinner
     {
         public Rigidbody Body;
-        public float Speed, Angle, Gap, AngularSpeed, HalfSpan;
-        public bool Open, Returning, Split;
-        public bool IsDoor => Speed == 0;
+        public float Speed;
     }
 
     private sealed class Fan
@@ -20,7 +18,8 @@ internal sealed class CourseObstacles
         public float Cooldown, NextGust;
     }
 
-    private readonly List<Paddle> _paddles = new();
+    private readonly List<Spinner> _spinners = new();
+    private readonly List<BrickPanel> _hatches = new();
     private readonly List<Fan> _fans = new();
     private float _gateFloor, _gateHalfHeight;
     private readonly Collider[] _gateContacts = new Collider[24];
@@ -30,14 +29,17 @@ internal sealed class CourseObstacles
     private readonly StageArt _art;
     private readonly SwipeLaunchVfx _fx;
     private readonly Rigidbody _goalBody;
+    private readonly PhysicsMaterial _slide;
 
-    public CourseObstacles(CourseBook course, CatRagdoll cat, StageArt art, SwipeLaunchVfx fx, Rigidbody goalBody)
+    public CourseObstacles(CourseBook course, CatRagdoll cat, StageArt art, SwipeLaunchVfx fx,
+        Rigidbody goalBody, PhysicsMaterial slide)
     {
         _course = course;
         _cat = cat;
         _art = art;
         _fx = fx;
         _goalBody = goalBody;
+        _slide = slide;
     }
 
     public void AddPatioFans()
@@ -49,36 +51,123 @@ internal sealed class CourseObstacles
             float direction = lane.X > Middle ? -1 : 1;
             float lift = Mathf.Sqrt(44 * (lane.Spacing + 1.93f));
             AddFan(new Vector2(lane.X, y + .21f), new Vector2(0, lift));
-            float push = i == _course.Route.Length - 1 ? 4.75f : 5.65f;
+            // Only the first shaft blows the cat ashore. After that the player has to
+            // dash out near the top, or fall back onto the fan and try again.
+            if (i > 0) continue;
             AddFan(new Vector2(lane.X - direction * (lane.Half - .23f),
-                y + lane.Spacing + 1.26f), new Vector2(direction * push, 4.05f));
+                y + lane.Spacing + 1.26f), new Vector2(direction * 5.65f, 4.05f));
         }
     }
 
     public void AddLoftFan() =>
         AddFan(new Vector2(Left + .23f, _course.LastFloor + 1.28f), new Vector2(5.4f, 5.5f));
 
-    public void Spin(int row, float speed, float x, float height) =>
-        PaddleAt(new Vector2(x, _course.Floor(row) + height), speed);
-
-    public void Door(int index)
+    // The shelf ends here, next to the opening that leaves the room.
+    private float Edge(int row)
     {
-        var lane = _course.Route[index];
-        float y = _course.Floor(index) - .16f;
-        // Offset the axis by the blade radius so the end sweeps past the
-        // wall instead of rotating inside it. The cap covers the pivot.
-        const float inset = .16f;
-        float radius = lane.Half - inset;
-        if (lane.Split)
+        var lane = _course.Route[row];
+        return lane.X < Middle ? lane.X + lane.Half + .2f : lane.X - lane.Half - .2f;
+    }
+
+    // A half wall between the landing and the way out. Roll into it and you stop.
+    public void Fence(int row, float height) => FenceAt(row, Edge(row), height);
+
+    public void FenceAt(int row, float x, float height) => Wall(x, _course.Floor(row), height, true);
+
+    // Hangs from the ceiling, so only a flat swipe gets underneath.
+    public void Curtain(int row, float gap) =>
+        Wall(Edge(row), _course.Floor(row) + gap, _course.Ceiling(row) - gap, false);
+
+    private void Wall(float x, float bottom, float height, bool standing)
+    {
+        const float width = .4f;
+        var wall = _art.Group(standing ? "Fence" : "Curtain", new Vector2(x, bottom + height * .5f));
+        var box = wall.gameObject.AddComponent<BoxCollider>();
+        box.size = new Vector3(width, height - width * .5f, 2);
+        box.center = Vector3.up * (width * (standing ? -.25f : .25f));
+        box.sharedMaterial = _slide;
+        // Round off the free end so the cat rolls over it instead of balancing on top.
+        float tip = (height - width) * (standing ? .5f : -.5f);
+        var cap = wall.gameObject.AddComponent<CapsuleCollider>();
+        cap.direction = 2;
+        cap.radius = width * .5f;
+        cap.height = 2.4f;
+        cap.center = Vector3.up * tip;
+        cap.sharedMaterial = _slide;
+        var body = _art.Part(wall, PrimitiveType.Cube, box.center, new Vector3(width, height - width * .5f, 1.5f), 0);
+        var round = _art.Part(wall, PrimitiveType.Cylinder, Vector3.up * tip, new Vector3(width, 1.5f, width), 0);
+        round.localRotation = Quaternion.Euler(90, 0, 0);
+        _art.Tint(body, _course.Trim);
+        _art.Tint(round, _course.Trim);
+    }
+
+    // Seals the way out of a room until the cat dives through it.
+    public void Hatch(int row)
+    {
+        var lane = _course.Route[row];
+        Bricks(new Vector2(lane.X, _course.Floor(row) - .19f), new Vector2(lane.Half * 2, .38f), true);
+    }
+
+    public void BrickWall(int row) => BrickWallAt(row, Edge(row));
+
+    // Fills the room from floor to ceiling. Dash into it.
+    public void BrickWallAt(int row, float x)
+    {
+        float height = _course.Ceiling(row);
+        Bricks(new Vector2(x, _course.Floor(row) + height * .5f), new Vector2(.4f, height), false);
+    }
+
+    private void Bricks(Vector2 center, Vector2 size, bool floor)
+    {
+        var panel = _art.Group(floor ? "Brick hatch" : "Brick wall", center);
+        var box = panel.gameObject.AddComponent<BoxCollider>();
+        box.size = new Vector3(size.x, size.y, 2);
+        int count = Mathf.Max(2, Mathf.RoundToInt((floor ? size.x : size.y) / .56f));
+        var bricks = new Transform[count * 2];
+        float length = (floor ? size.x : size.y) / count;
+        for (int i = 0; i < bricks.Length; i++)
         {
-            for (int i = -1; i <= 1; i += 2)
-                PaddleAt(new Vector2(Middle + i * radius, y), 0, Middle + i * radius / 2, radius, true);
+            float along = (i / 2 + .5f - count * .5f) * length;
+            float across = (i % 2 - .5f) * .19f;
+            int color = (i / 2 + i) % 2 == 0 ? 0xF08A4B : 0xD96A35;
+            bricks[i] = _art.Part(panel, PrimitiveType.Cube,
+                floor ? new Vector3(along, across, 0) : new Vector3(across, along, 0),
+                floor ? new Vector3(length - .045f, .175f, 1.5f) : new Vector3(.185f, length - .045f, 1.5f), color);
         }
-        else
+        var brick = panel.gameObject.AddComponent<BrickPanel>();
+        brick.Bind(_cat, _fx, box, bricks, floor);
+        if (floor) _hatches.Add(brick);
+    }
+
+    // True while a dive from here would smash through the floor.
+    public bool OverHatch(Vector2 p)
+    {
+        foreach (var hatch in _hatches)
         {
-            float side = Mathf.Sign(lane.X - Middle);
-            PaddleAt(new Vector2(lane.X + side * radius, y), 0, lane.X - side * inset / 2, lane.Half * 2 - inset);
+            if (!hatch || hatch.Broken) continue;
+            Vector2 offset = p - (Vector2)hatch.transform.position;
+            if (Mathf.Abs(offset.x) < 1.1f && offset.y > .8f && offset.y < 3.5f) return true;
         }
+        return false;
+    }
+
+    public void Spin(int row, float speed, float x, float height)
+    {
+        var arm = _art.Group("Spinner", new Vector2(x, _course.Floor(row) + height));
+        var body = arm.gameObject.AddComponent<Rigidbody>();
+        body.isKinematic = true;
+        body.interpolation = RigidbodyInterpolation.Interpolate;
+        const float width = 1.94f;
+        arm.gameObject.AddComponent<BoxCollider>().size = new Vector3(width, .345f, 1.65f);
+        _spinners.Add(new Spinner { Body = body, Speed = speed });
+        _art.Model("barrier_4x1x1_red", arm, Vector3.zero, new Vector3(width - .035f, .27f, .68f));
+        // Faceted hinge caps sit just in front of each paddle.
+        var hub = _art.Model("bowl-cereal", arm, Vector3.back * .91f,
+            new Vector3(.49f, .14f, .49f), pitch: 90);
+        _art.Finish(hub, 11);
+        var cap = _art.Model("bowl-cereal", arm, Vector3.back * .99f,
+            new Vector3(.37f, .11f, .37f), pitch: 90);
+        _art.Finish(cap, 12);
     }
 
     public void Spring(int row, float x, float kick, bool ramp = false)
@@ -142,31 +231,6 @@ internal sealed class CourseObstacles
         _slidingGate.MovePosition(new Vector3(Middle, next, 0));
     }
 
-    private void PaddleAt(Vector2 pos, float speed, float gap = 0, float span = 0, bool split = false)
-    {
-        bool door = speed == 0;
-        var arm = _art.Group(door ? "Drop gate" : "Spinner", pos);
-        var body = arm.gameObject.AddComponent<Rigidbody>();
-        body.isKinematic = true;
-        body.interpolation = RigidbodyInterpolation.Interpolate;
-        var box = arm.gameObject.AddComponent<BoxCollider>();
-        float w = door ? span : 1.94f;
-        float x = door ? gap - pos.x : 0;
-        box.size = new Vector3(w, door ? .29f : .345f, 1.65f);
-        box.center = Vector3.right * x;
-        _paddles.Add(new Paddle { Body = body, Speed = speed, Gap = gap, Split = split, HalfSpan = split ? w : w * .5f });
-        var blade = _art.Model(door ? "barrier_4x1x1_yellow" : "barrier_4x1x1_red", arm,
-            new Vector3(x, 0, 0), new Vector3(w - .035f, .27f, .68f));
-        if (door) _art.Finish(blade, 5);
-        // Faceted hinge caps sit just in front of each paddle.
-        var hub = _art.Model("bowl-cereal", arm, Vector3.back * .91f,
-            new Vector3(.49f, .14f, .49f), pitch: 90);
-        _art.Finish(hub, 11);
-        var cap = _art.Model("bowl-cereal", arm, Vector3.back * .99f,
-            new Vector3(.37f, .11f, .37f), pitch: 90);
-        _art.Finish(cap, 12);
-    }
-
     private void AddFan(Vector2 pos, Vector2 velocity)
     {
         var fan = _art.Group("Breeze pad", pos);
@@ -202,51 +266,8 @@ internal sealed class CourseObstacles
             float x = _course.Goal.x + Mathf.Sin(Time.fixedTime * 1.89f) * .69f;
             _goalBody.MovePosition(new Vector3(x, _course.LastFloor + .5f, 0));
         }
-        foreach (var paddle in _paddles)
-        {
-            float angle;
-            if (paddle.IsDoor)
-            {
-                float height = p.y - paddle.Body.position.y;
-                // Both halves of a split floor yield together under the cat.
-                float center = paddle.Split ? Middle : paddle.Gap;
-                float length = paddle.Split ? paddle.HalfSpan : 2 * paddle.HalfSpan;
-                if (paddle.Open && height < -1.15f - length)
-                    paddle.Returning = true;
-                if (paddle.Returning)
-                {
-                    // Rebound only after even the end of the blade clears the rig.
-                    paddle.Angle = Mathf.SmoothDamp(paddle.Angle, 0, ref paddle.AngularSpeed, .15f);
-                    if (paddle.Angle < .5f)
-                    {
-                        paddle.Open = paddle.Returning = false;
-                        paddle.Angle = 0;
-                    }
-                    paddle.Body.MoveRotation(Quaternion.Euler(0, 0,
-                        paddle.Angle * Mathf.Sign(paddle.Body.position.x - paddle.Gap)));
-                    continue;
-                }
-                if (!paddle.Open && Mathf.Abs(p.x - center) < paddle.HalfSpan + (paddle.Split ? .24f : .16f) &&
-                    height > -.15f && height < .82f)
-                {
-                    paddle.Open = true;
-                    paddle.AngularSpeed = 81 + Mathf.Clamp(-_cat.GetAverageVelocity().y, 0, 15) * 9;
-                    if (!paddle.Split || paddle.Gap < Middle) PawSound.Play(PawSound.Cue.Gate);
-                }
-                if (!paddle.Open || paddle.Angle >= 90) continue;
-                // Deflect under weight, then swing fully clear. A faster impact
-                // carries more momentum into the hinge.
-                paddle.AngularSpeed = Mathf.Min(340, paddle.AngularSpeed + 810 * Time.fixedDeltaTime);
-                paddle.Angle = Mathf.MoveTowards(paddle.Angle, 90, paddle.AngularSpeed * Time.fixedDeltaTime);
-                angle = paddle.Angle * Mathf.Sign(paddle.Body.position.x - paddle.Gap);
-                if (paddle.Angle >= 90)
-                {
-                    paddle.AngularSpeed = 0;
-                }
-            }
-            else angle = Time.fixedTime * paddle.Speed + 25;
-            paddle.Body.MoveRotation(Quaternion.Euler(0, 0, angle));
-        }
+        foreach (var spinner in _spinners)
+            spinner.Body.MoveRotation(Quaternion.Euler(0, 0, Time.fixedTime * spinner.Speed + 25));
 
         foreach (var fan in _fans)
         {

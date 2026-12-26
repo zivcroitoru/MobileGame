@@ -134,6 +134,9 @@ public sealed class StageArt : MonoBehaviour
         return part.transform;
     }
 
+    internal void Tint(Transform part, Color color) =>
+        part.GetComponent<MeshRenderer>().sharedMaterial = Surface(null, color);
+
     private Mesh _coil;
     internal Transform Coil(Transform parent)
     {

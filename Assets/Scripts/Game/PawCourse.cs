@@ -19,6 +19,7 @@ public sealed partial class PawCourse : MonoBehaviour
     public bool MagnetActive { get => _collectibles.MagnetActive; set => _collectibles.MagnetActive = value; }
     public int Stars => _collectibles.Stars;
     public int BankShots => _collectibles.BankShots;
+    public bool OverHatch => _obstacles.OverHatch(_cat.Pelvis.position);
     public int Launches => _collectibles.Launches;
     public float Progress { get; private set; }
 
@@ -51,7 +52,7 @@ public sealed partial class PawCourse : MonoBehaviour
             Deck(lane.X + lane.Half, Right, floor, lane.Rise, true);
         }
 
-        _obstacles = new CourseObstacles(_course, cat, _art, _fx, goal);
+        _obstacles = new CourseObstacles(_course, cat, _art, _fx, goal, _slide);
         _course.BuildObstacles(_obstacles);
         BuildPrizes();
         _input.Launched += _collectibles.RecordLaunch;

@@ -8,17 +8,17 @@ Launch a tumbling kitten through 35 connected rooms across five courses, catch f
 
 ## Playing the campaign
 
-Tap the left or right half to jump that way, or swipe to aim. In midair, tap or swipe down to dive, or swipe sideways to dash. The kitten tumbles through connected drops and slides down banks. After coming to rest on a flat ledge with enough room to stand, it turns toward the next opening or the bowl. Tap or swipe to launch again.
+Tap the left or right half to jump that way, or swipe to aim. In midair, tap or swipe down to dive, or swipe sideways to dash. Each landing allows one launch and one air move, and springs and fans recharge the air move. Openings alternate sides, so every room ends on solid floor and needs its own jump. Hop the half walls, dive to smash brick floors and dash to smash brick walls. Three hard landings also break bricks. There is no swipe limit. After coming to rest on a flat ledge with enough room to stand, it turns toward the next opening or the bowl. Tap or swipe to launch again.
 
 | Course | Rooms | Route | One-use booster |
 | --- | ---: | --- | --- |
-| Kitchen Counter | 5 | Bank off the tilted counter, fall through the hatch and slide toward the bowl | None |
-| Living Room Sofa | 6 | Chain three pairs of wide trapdoors and bounce off the sofa cushion | Fish magnet |
-| Backyard Patio | 7 | Ride fans upward, pass a sliding gate and catch the moving bowl | Fish magnet |
-| Neon Arcade | 8 | Start on the right, dodge three spinners and bank off the slopes | Slow motion |
-| Moonlit Loft | 9 | Link two long drops, cross the sliding gate and catch the final fan | Slow motion |
+| Kitchen Counter | 5 | Hop the half walls and dive through two brick floors | None |
+| Living Room Sofa | 6 | Dash through brick walls, dive through brick floors and clear a tall wall to the bowl | Fish magnet |
+| Backyard Patio | 7 | Ride each fan up, dash ashore before falling back, pass a sliding gate and catch the moving bowl | Fish magnet |
+| Neon Arcade | 8 | Get past four spinners and six brick floors, and squeeze between a low wall and a hanging one | Slow motion |
+| Moonlit Loft | 9 | Combine every obstacle, then dash through the last brick wall to the bowl | Slow motion |
 
-The first visit to the kitchen shows a swipe example. In the living room, the game briefly slows so you can tap to dive. The lightning bolt marks a charged air move. Tap the question mark on Home or in the pause menu to review the controls. **Home → ? → Play tutorial** starts the kitchen and re-enables all four first-use prompts. It keeps coins, upgrades, best ratings and unlocked courses.
+The first visit to the kitchen shows a swipe example. The first time the kitten is above a brick floor, the game briefly slows so you can tap to smash through. The lightning bolt marks a charged air move. Tap the question mark on Home or in the pause menu to review the controls. **Home → ? → Play tutorial** starts the kitchen and re-enables all four first-use prompts. It keeps coins, upgrades, best ratings and unlocked courses.
 
 Fish magnet and Slow motion each get an introduction the first time they become available. Both are free. Tap either icon under **Free boosts** in the shop to preview it. During a run, tap the booster after launch to use its single charge. The countdown lasts five seconds and stops while paused. Fish magnet extends pickup distance from 0.98 to 2.5 world units. Slow motion runs the simulation at 48% speed. Retrying restores the charge.
 
@@ -26,7 +26,9 @@ Each course has three fish. Reaching the bowl earns at least one star, two fish 
 
 The paw-print coins in the wallet and the shop use the same saved balance. The gear on Home opens Settings, with separate controls for effects and music plus credits. Both preferences persist. The kitchen and living room continue the home groove. The patio and loft share a quieter loop, and the arcade has its own beat. Retries keep the music playing.
 
-The cutaway uses three lighting treatments in `RoomSurface.shader`. Furniture picks up the wall colour, interactive surfaces retain brighter edges and the cat has a warm rim. The camera absorbs short vertical movements before following longer drops. Room heights, opening widths and slopes vary along each route. Banks use the same angle for their surface and collision shape. A hard landing swings trapdoors open faster and gives cushions more lift. Hinges stay open until the kitten clears the blades.
+The cutaway uses three lighting treatments in `RoomSurface.shader`. Furniture picks up the wall colour, interactive surfaces retain brighter edges and the cat has a warm rim. The camera absorbs short vertical movements before following longer drops. Room heights and opening widths vary along each route. A hard landing gives cushions more lift.
+
+**Paw Path → Check Courses** in the editor plays every level with a bot and an in-memory save. It fails if any of 72 sampled opening swipes (with an optional air move) wins a course, or if the bot cannot finish one. Run it after changing `CourseBook`.
 
 The Level scene keeps the old maze as an editor preview. At runtime, `LevelGoal` hides it and builds the selected course from `CourseBook`, `PawCourse`, `CourseScenery` and `CourseDecor`. The `PawKit` catalog links to the KayKit and Kenney models. The stage picker uses in-engine screenshots. See [CREDITS.md](CREDITS.md) for sources and licenses. The optional FPS overlay uses the `PAW_PATH_FPS` scripting define.
 
