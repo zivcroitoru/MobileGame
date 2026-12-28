@@ -62,6 +62,20 @@ The Level scene keeps the old maze as an editor preview. At runtime, `LevelGoal`
 * **Device Simulator — Notched Phone (iPhone 13 Pro):** ![Notched Phone](HW2/iphone13pro.png)
 * **Device Simulator — 16:9 Phone (Samsung Galaxy S7):** ![16:9 Phone](HW2/s7.png)
 
+## Milestone 8 – When the phone interrupts
+
+### Survives a kill
+
+[Watch the 29-second phone demonstration](HW8/milestone-8-save-proof.mp4)
+
+The video shows gameplay, purchasing an Extra moves upgrade, swiping the app away in Android Recent Apps, reopening it, and verifying the saved coin balance (2,215) and upgrade level.
+
+### Return reminder
+
+![Paw Path notification on Android](HW8/milestone-8-notification.png)
+
+The notification image is a cropped frame from the original phone screen recording.
+
 ## How to open and build
 1. Open the project in Unity 6 LTS (`6000.6.7f1`).
 2. File -> Build Profiles -> Android -> Switch Platform.
@@ -74,6 +88,7 @@ The Level scene keeps the old maze as an editor preview. At runtime, `LevelGoal`
 | `Assets/` | Unity scenes (`Bootstrap`, `Home`, `Level`), `Game` & `Services` assemblies, and prefabs |
 | `docs/` | Architecture diagram (`architecture.png`) |
 | `HW2/` | Milestone 2 phone recording and Device Simulator screenshots |
+| `HW8/` | Milestone 8 phone video and notification screenshot |
 | `pitch.md` | One-page pitch of the game |
 | `DECISIONS.md` | Development decisions and their reasoning |
 | `AGENTS.md` | Context for AI coding tools: architecture, rules, conventions |
