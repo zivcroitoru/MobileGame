@@ -29,6 +29,29 @@ public class SideScrollCamera : MonoBehaviour
     private float _currentLookAhead;
     private float _lookAheadVelocity;
 
+    private bool _tower, _climb, _won;
+    private Vector2 _home;
+    private float _zoom;
+    private float _trackedHeight;
+    private bool _hasHeight;
+
+    public void FocusHome(Vector2 home)
+    {
+        _home = home;
+        _won = true;
+    }
+
+    private float _bottom, _top;
+
+    public void FrameTower(float bottom, float top, bool climb)
+    {
+        _bottom = bottom;
+        _top = top;
+        _tower = true;
+        _climb = climb;
+        transform.rotation = Quaternion.Euler(6f, 0f, 0);
+    }
+
     private void Awake()
     {
         _camera = GetComponent<Camera>();
@@ -40,13 +63,13 @@ public class SideScrollCamera : MonoBehaviour
             return;
 
         // Interpolate physics movement for smooth rendering.
-        _target.interpolation = RigidbodyInterpolation.Interpolate;
+        if (!_target.isKinematic) _target.interpolation = RigidbodyInterpolation.Interpolate;
 
         float direction = GetLaunchDirection();
         _currentLookAhead = GetLookAhead(direction);
 
         // Start at the correct position without an initial jump.
-        Vector2 initialPosition = GetTargetPosition();
+        Vector2 initialPosition = ViewCenter();
         transform.position = new Vector3(
             initialPosition.x,
             initialPosition.y,
@@ -77,7 +100,7 @@ public class SideScrollCamera : MonoBehaviour
             dt
         );
 
-        Vector2 targetPosition = GetTargetPosition();
+        Vector2 targetPosition = ViewCenter();
 
         // Smooth camera movement with minimal lag.
         Vector2 newPosition = Vector2.SmoothDamp(
@@ -113,12 +136,44 @@ public class SideScrollCamera : MonoBehaviour
             (0.5f - _targetViewportX) * viewWidth;
     }
 
+    private Vector2 ViewCenter()
+    {
+        Vector2 center = GetTargetPosition();
+        if (_tower) center += (Vector2)transform.forward * (transform.position.z / transform.forward.z);
+        return center;
+    }
+
     private Vector2 GetTargetPosition()
     {
         // Use the interpolated Transform position instead
         // of sampling the physics center of mass directly.
         Vector3 position = _target.transform.position;
 
+        if (_tower)
+        {
+            // Hold the entire room width steady even when the player reverses mid-air.
+            float size = Mathf.Max(5.36f, 3.26f / _camera.aspect);
+            if (_won)
+            {
+                _zoom = Mathf.MoveTowards(_zoom, 1, Time.deltaTime * 1.55f);
+                float t = Mathf.SmoothStep(0, 1, _zoom);
+                _camera.orthographicSize = size * Mathf.Lerp(1, .56f, t);
+                return Vector2.Lerp(new Vector2(CourseBook.Middle, Mathf.Clamp(_home.y + 1.2f,
+                    _bottom + 3.2f, _top - 3.2f)), _home + Vector2.up * .91f, t);
+            }
+            _camera.orthographicSize = size;
+            float margin = size * .61f;
+            float mid = (_bottom + _top) / 2;
+            // Let a small hop happen inside the frame. Follow the next floor
+            // promptly during a long drop, without following each roll of the pelvis.
+            float target = position.y + (_climb ? 1.51f : -.91f);
+            float slack = _climb ? .38f : .58f;
+            _trackedHeight = _hasHeight ? Mathf.Clamp(_trackedHeight, target - slack, target + slack) : target;
+            _hasHeight = true;
+            float y = Mathf.Clamp(_trackedHeight, Mathf.Min(mid, _bottom + margin),
+                Mathf.Max(mid, _top - margin));
+            return new Vector2(CourseBook.Middle, y);
+        }
         return new Vector2(
             position.x + _currentLookAhead,
             position.y +

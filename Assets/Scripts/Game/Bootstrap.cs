@@ -23,6 +23,20 @@ public class Bootstrap : MonoBehaviour
         Services.Save = new PlayerPrefsSaveService();
         Services.Config = new ConfigService(economyConfig);
         Services.Settings = new SettingsService(Services.Save);
+        // Select the notification service for the current platform.
+    // Select platform-specific services.
+    #if UNITY_ANDROID && !UNITY_EDITOR
+            Services.Notifications = new AndroidNotifications();
+            Services.Haptics = new AndroidHaptics();
+    #else
+            Services.Notifications = new LogNotifications();
+            Services.Haptics = new LogHaptics();
+    #endif
+
+        Services.Notifications.Init();
+        gameObject.AddComponent<PawSound>();
+        // Register application lifecycle callbacks.
+        gameObject.AddComponent<AppLifecycle>();
 
         Debug.Log("Bootstrap: services ready");
         SceneManager.LoadScene("Home");

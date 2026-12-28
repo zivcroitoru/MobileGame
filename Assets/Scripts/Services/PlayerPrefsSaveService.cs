@@ -8,6 +8,10 @@ public class PlayerPrefsSaveService : ISaveService
         PlayerPrefs.SetInt(key, value);
         PlayerPrefs.Save();                  // write now: the phone may close us any time
     }
+    public void SaveNow()
+    {
+        PlayerPrefs.Save();
+    }
 
     public void SetInts(string firstKey, int firstValue, string secondKey, int secondValue)
     {

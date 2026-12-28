@@ -3,8 +3,6 @@ using UnityEngine;
 
 public class CoinCounter : MonoBehaviour
 {
-    public const string CoinsKey = "coins";
-
     [SerializeField] private TMP_Text label;
 
     public void Bind(TMP_Text target)
@@ -18,8 +16,8 @@ public class CoinCounter : MonoBehaviour
     public void Add(int amount)
     {
         Services.Save.SetInt(
-            CoinsKey,
-            Services.Save.GetInt(CoinsKey) + amount
+            PlayerProgress.CoinsKey,
+            Services.Save.GetInt(PlayerProgress.CoinsKey) + amount
         );
 
         Refresh();
@@ -28,6 +26,6 @@ public class CoinCounter : MonoBehaviour
     // Other UI components can refresh the coin display.
     public void Refresh()
     {
-        label.text = Services.Save.GetInt(CoinsKey).ToString("N0");
+        label.text = Services.Save.GetInt(PlayerProgress.CoinsKey).ToString("N0");
     }
 }

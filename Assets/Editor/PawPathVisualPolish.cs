@@ -32,7 +32,7 @@ public static class PawPathVisualPolish
     {
         if (!ValidateScene()) return;
 
-        Camera camera = Camera.main != null ? Camera.main : UnityEngine.Object.FindFirstObjectByType<Camera>();
+        Camera camera = Camera.main != null ? Camera.main : UnityEngine.Object.FindAnyObjectByType<Camera>();
         if (camera == null)
         {
             EditorUtility.DisplayDialog("Paw Path", "No camera found in the Level scene.", "OK");
@@ -400,7 +400,7 @@ public static class PawPathVisualPolish
         camera.backgroundColor = new Color(0.72f, 0.86f, 0.98f, 1f);
         // Keep the existing side-on orthographic camera orientation untouched.
 
-        Light sun = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None)
+        Light sun = UnityEngine.Object.FindObjectsByType<Light>()
             .FirstOrDefault(l => l.type == LightType.Directional);
         if (sun == null) return;
 

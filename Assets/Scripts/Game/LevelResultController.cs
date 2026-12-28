@@ -3,35 +3,23 @@ using UnityEngine;
 
 public class LevelResultController : MonoBehaviour
 {
-    public event Action<bool, int> Finished;
-
+    public event Action<bool, LevelPayout> Finished;
     private bool _finished;
 
-    public void Win()
-    {
-        var economy = Services.Config.Economy;
-        int upgrade = Services.Save.GetInt(UpgradeShop.UpgradeKey);
-        Finish(true, economy.winReward + upgrade * economy.rewardBonusPerLevel);
-    }
+    public void Win() => Win(0);
+    public void Win(int stars, int bankShots = 0) => Finish(true, stars, bankShots);
+    public void Lose() => Finish(false, 0, 0);
 
-    public void Lose() => Finish(false, Services.Config.Economy.loseReward);
-
-    private void Finish(bool won, int reward)
+    private void Finish(bool won, int stars, int bankShots)
     {
         if (_finished) return;
         _finished = true;
 
-        int balance = Services.Save.GetInt(CoinCounter.CoinsKey) + reward;
-        if (won)
-        {
-            int unlocked = Mathf.Max(ScreenFlow.UnlockedLevel, ScreenFlow.CurrentLevel + 1);
-            Services.Save.SetInts(CoinCounter.CoinsKey, balance, ScreenFlow.UnlockedLevelKey, unlocked);
-        }
-        else
-        {
-            Services.Save.SetInt(CoinCounter.CoinsKey, balance);
-        }
-
-        Finished?.Invoke(won, reward);
+        var progress = new PlayerProgress(Services.Save, Services.Config.Economy);
+        var payout = won
+            ? progress.Complete(ScreenFlow.CurrentLevel, CourseBook.Count, stars, bankShots)
+            : progress.Lose();
+        if (won) Services.Haptics?.Play(Haptic.Win);
+        Finished?.Invoke(won, payout);
     }
 }

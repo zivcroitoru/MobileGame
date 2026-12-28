@@ -24,6 +24,8 @@ public class TapToPush3D : MonoBehaviour
     [SerializeField, Min(0.1f)] private float _maxUpwardSpeed = 10.8f;
     [SerializeField, Min(0f)] private float _launchSpin = 7.5f;
     [SerializeField, Min(0f)] private float _tapCooldown = 0.22f;
+    [Tooltip("A swipe made just before landing still counts for this long.")]
+    [SerializeField, Min(0f)] private float _landingGrace = 0.22f;
 
     [Header("Directional Swipe Control")]
     [SerializeField, Range(0.01f, 0.15f)] private float _minimumSwipeScreenHeight = 0.035f;
@@ -59,9 +61,15 @@ public class TapToPush3D : MonoBehaviour
     private float _groundedTimer;
     private double _lastLaunchTime;
     private double _nextPushTime;
+    private double _launchExpires;
 
     public float LaunchDirection { get; private set; } = 1f;
+    // Turned off when the run is out of moves.
+    public bool CanMove { get; set; } = true;
     public bool HasMidFlightCharge => _hasMidFlightCharge;
+
+    public bool CanUseAirMove => CanMove && _enableMidFlightAction && _hasMidFlightCharge &&
+        !_ragdoll.IsGrounded && Time.timeAsDouble >= _lastLaunchTime + _midFlightActivationDelay;
 
     public event Action FirstSwipePerformed;
     public event Action<Vector2> Launched;
@@ -78,7 +86,15 @@ public class TapToPush3D : MonoBehaviour
             Debug.LogError("TapToPush3D needs a pelvis Rigidbody on CatRagdoll.", this);
             enabled = false;
         }
+        _ragdoll.Boosted += Recharge;
     }
+
+    private void OnDestroy()
+    {
+        if (_ragdoll) _ragdoll.Boosted -= Recharge;
+    }
+
+    private void Recharge() => _hasMidFlightCharge = _enableMidFlightAction;
 
     private void OnDisable()
     {
@@ -142,7 +158,7 @@ public class TapToPush3D : MonoBehaviour
         bool isSwipe = swipeFraction >= _minimumSwipeScreenHeight;
         SwipeEnded?.Invoke(position, isSwipe);
 
-        if (TryQueueMidFlightAction(drag, isSwipe))
+        if (!CanMove || TryQueueMidFlightAction(drag, isSwipe))
             return;
 
         if (Time.timeAsDouble < _nextPushTime)
@@ -189,18 +205,12 @@ public class TapToPush3D : MonoBehaviour
         _queuedImpulse = new Vector2(direction * impulseX, impulseY);
         _queuedSpin = _launchSpin * Mathf.Clamp(power, 0.75f, 1.25f);
         _launchQueued = true;
+        _launchExpires = Time.timeAsDouble + _landingGrace;
     }
 
     private bool TryQueueMidFlightAction(Vector2 drag, bool isSwipe)
     {
-        if (!_enableMidFlightAction || !_hasMidFlightCharge)
-            return false;
-
-        if (_ragdoll.IsGrounded)
-            return false;
-
-        if (Time.timeAsDouble < _lastLaunchTime + _midFlightActivationDelay)
-            return false;
+        if (!CanUseAirMove) return false;
 
         bool isDownwardSwipe = isSwipe && drag.y < 0f && Mathf.Abs(drag.y) >= Mathf.Abs(drag.x) * 0.85f;
         if (!isSwipe || isDownwardSwipe)
@@ -248,11 +258,18 @@ public class TapToPush3D : MonoBehaviour
                 _ragdoll.ApplyPounceDash(LaunchDirection, _pounceDashSpeed, _pounceDashMinUpwardSpeed);
             }
 
+            PawSound.Play(PawSound.Cue.Dash);
             MidFlightActionTriggered?.Invoke(action, LaunchDirection);
             return;
         }
 
         if (!_launchQueued) return;
+        // One launch per landing. Without this, repeated swipes fly past every obstacle.
+        if (!_ragdoll.HasFooting)
+        {
+            if (Time.timeAsDouble > _launchExpires) _launchQueued = false;
+            return;
+        }
         _launchQueued = false;
 
         LaunchDirection = _queuedDirection;
@@ -274,6 +291,7 @@ public class TapToPush3D : MonoBehaviour
             _queuedSpin);
 
         Launched?.Invoke(_queuedImpulse);
+        PawSound.Play(PawSound.Cue.Jump);
     }
 
     private bool HasPendingPhysicsAction()

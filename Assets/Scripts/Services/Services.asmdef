@@ -1,3 +1,16 @@
 {
-	"name": "Services"
+    "name": "Services",
+    "rootNamespace": "",
+    "references": [
+        "Unity.Notifications.Android"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
 }
