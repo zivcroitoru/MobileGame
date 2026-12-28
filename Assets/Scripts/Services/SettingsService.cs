@@ -1,8 +1,10 @@
 using UnityEngine;
 
+
 public class SettingsService : ISettingsService
 {
     private const string SoundKey = "sound_on";
+    private const string RemindersKey = "reminders_on";
     private readonly ISaveService _save;
 
     public SettingsService(ISaveService save)
@@ -18,6 +20,15 @@ public class SettingsService : ISettingsService
         {
             _save.SetInt(SoundKey, value ? 1 : 0);
             ApplyAudio();
+        }
+    }
+    public bool RemindersOn
+    {
+        get => _save.GetInt(RemindersKey, 0) == 1;
+        set
+        {
+            _save.SetInt(RemindersKey, value ? 1 : 0);
+            _save.SaveNow();
         }
     }
 

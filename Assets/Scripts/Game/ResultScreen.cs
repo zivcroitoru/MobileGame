@@ -4,6 +4,7 @@ using static PawPathUIFactory;
 
 internal sealed class ResultScreen
 {
+    private const string ReminderPromptShown = "reminder_prompt_shown";
     private readonly MonoBehaviour _host;
     private readonly ModalManager _dialogs;
     private readonly ScreenFlow _flow;
@@ -26,9 +27,9 @@ internal sealed class ResultScreen
 
     public void Show(LevelPayout result)
     {
-        _host.StartCoroutine(Confetti());
-        _host.StartCoroutine(RewardFlight());
-        _host.StartCoroutine(ResultsAfterLanding(result));
+        var confetti = _host.StartCoroutine(Confetti());
+        var rewards = _host.StartCoroutine(RewardFlight());
+        _host.StartCoroutine(ResultsAfterLanding(result, confetti, rewards));
     }
 
     private IEnumerator RewardFlight()
@@ -41,7 +42,7 @@ internal sealed class ResultScreen
         }
         yield return new WaitForSeconds(.39f);
         _coins.Refresh();
-        _host.StartCoroutine(Pop(_wallet));
+        yield return Pop(_wallet);
     }
 
     private IEnumerator FlyCoin(int index)
@@ -59,7 +60,7 @@ internal sealed class ResultScreen
         Object.Destroy(coin.gameObject);
     }
 
-    private IEnumerator ResultsAfterLanding(LevelPayout result)
+    private IEnumerator ResultsAfterLanding(LevelPayout result, Coroutine confetti, Coroutine rewards)
     {
         yield return new WaitForSeconds(1.22f);
         bool last = ScreenFlow.CurrentLevel == CourseBook.Count;
@@ -71,6 +72,7 @@ internal sealed class ResultScreen
         Picture(Stretch("Ribbon", ribbon), "Pop_Ribbon", Color.white);
         Headline(ribbon, last ? "ALL CLEAR!" : $"LEVEL {ScreenFlow.CurrentLevel} CLEAR!",
             88, Center, 0, 10, 691, 126, .26f);
+        Coroutine lastStar = null;
         for (int i = 0; i < 3; i++)
         {
             bool big = i == 1;
@@ -81,7 +83,7 @@ internal sealed class ResultScreen
             var face = Icon(star, "Stars", Center, 0, 0, size, size);
             if (i >= result.Stars) face.color = PawArt.ColorOf(0x191A66, .59f);
             else Icon(star, "Sparkle", Center, size * .29f, size * .28f, size * .24f, size * .24f);
-            _host.StartCoroutine(Stamp(star, i * .10f));
+            lastStar = _host.StartCoroutine(Stamp(star, i * .10f));
         }
 
         var dock = Place("Winnings", area, Bottom, 0, 194, 978, 200);
@@ -101,7 +103,46 @@ internal sealed class ResultScreen
         Icon(play, "Play", Center, 237, 5, 53, 53).color = LimeInk;
         Circle(dock, "Retry", "Retry", Center, -416, 0, 153, _flow.Retry);
         Circle(dock, "Home", "home", Center, 416, 0, 153, _flow.Back);
-        _host.StartCoroutine(Stamp(dock, .19f));
+        var dockStamp = _host.StartCoroutine(Stamp(dock, .19f));
+        if (Services.Save.GetInt(ReminderPromptShown) != 0) yield break;
+
+        // Keep payout details and navigation from opening during the first reveal.
+        var input = dock.gameObject.AddComponent<CanvasGroup>();
+        input.interactable = false;
+        input.blocksRaycasts = false;
+        yield return dockStamp;
+        yield return lastStar;
+        yield return rewards;
+        yield return confetti;
+        if (area && area.gameObject.activeInHierarchy) ShowReminderPrompt(area, input);
+    }
+
+    private void ShowReminderPrompt(RectTransform area, CanvasGroup input)
+    {
+        // A new ModalManager overlay would destroy the victory screen.
+        var prompt = Stretch("Reminder consent", area);
+        Picture(Stretch("Shade", prompt), null, PawArt.ColorOf(0x160B36, .71f)).raycastTarget = true;
+        var card = Box("Reminder", prompt, Center, 0, -10, 892, 640);
+        Banner(card, "WANT A REMINDER?", Top, 0, -26, 758, 114, 4);
+        Label(card, "Can we send you a notification\nto play again tomorrow?",
+            52, Navy, Center, 0, 111, 790, 154);
+
+        void Close()
+        {
+            prompt.gameObject.SetActive(false);
+            Object.Destroy(prompt.gameObject);
+            input.interactable = true;
+            input.blocksRaycasts = true;
+        }
+
+        Action(card, "Yes, please!", null, true, -44, () =>
+        {
+            Close();
+            _host.StartCoroutine(Services.Notifications.AskForPermission());
+        }, 146);
+        Action(card, "Not now", null, false, -202, Close);
+        _host.StartCoroutine(Pop(card));
+        Services.Save.SetInt(ReminderPromptShown, 1);
     }
 
     private static IEnumerator Stamp(RectTransform target, float delay)

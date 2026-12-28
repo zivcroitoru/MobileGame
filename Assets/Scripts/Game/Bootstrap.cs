@@ -23,6 +23,14 @@ public class Bootstrap : MonoBehaviour
         Services.Save = new PlayerPrefsSaveService();
         Services.Config = new ConfigService(economyConfig);
         Services.Settings = new SettingsService(Services.Save);
+        // Select the notification service for the current platform.
+#if UNITY_ANDROID && !UNITY_EDITOR
+    Services.Notifications = new AndroidNotifications();
+#else
+        Services.Notifications = new LogNotifications();
+#endif
+
+        Services.Notifications.Init();
         gameObject.AddComponent<PawSound>();
         // Register application lifecycle callbacks.
         gameObject.AddComponent<AppLifecycle>();

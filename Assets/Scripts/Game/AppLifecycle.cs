@@ -16,11 +16,14 @@ public class AppLifecycle : MonoBehaviour
         if (paused)
         {
             Services.Save?.SaveNow();
+            Services.Notifications?.ScheduleReminder();
+
             Debug.Log("[Lifecycle] Saved on pause");
         }
         else
         {
-            // Pause the active level on return.
+            Services.Notifications?.CancelAll();
+
             FindAnyObjectByType<PawPathUI>()?.PauseIfPlaying();
         }
     }
