@@ -8,6 +8,10 @@ public class AndroidNotifications : INotificationService
 {
     private const string ChannelId = "reminders";
 
+    public bool CanPostReminders =>
+        AndroidNotificationCenter.UserPermissionToPost == PermissionStatus.Allowed &&
+        AndroidNotificationCenter.GetNotificationChannel(ChannelId).Enabled;
+
     public void Init()
     {
         // Register the notification channel.
@@ -26,14 +30,14 @@ public class AndroidNotifications : INotificationService
         while (request.Status == PermissionStatus.RequestPending)
             yield return null;
 
-        Services.Settings.RemindersOn = request.Status == PermissionStatus.Allowed;
+        Services.Settings.RemindersOn = request.Status == PermissionStatus.Allowed && CanPostReminders;
     }
 
 public void ScheduleReminder()
 {
     CancelAll();
 
-    if (!Services.Settings.RemindersOn)
+    if (!Services.Settings.RemindersOn || !CanPostReminders)
         return;
 
     var notification = new AndroidNotification
