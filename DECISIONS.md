@@ -3,6 +3,26 @@
 Add an entry every time the team makes a real choice: a tool, a design, a trade-off.
 About 1–2 entries a week. Newest at the top. Write the reasoning yourselves; AI may fix the wording.
 
+## 2026-12-28 — Milestone 8: opt-in return reminder
+
+**Options:** Ask for notification permission at launch / ask after a player has experienced the game.
+
+**Chose:** Show our own "WANT A REMINDER?" question on the first victory screen, after the reward reveal. Only request Android notification permission when the player taps "Yes, please!". "Not now" does not request permission. Reminders default to OFF and can also be enabled or disabled in Settings.
+
+**Reminder rule:** If the player leaves with reminders enabled and Android permission granted, schedule one local notification for 24 hours after leaving. Deliver only during local awake hours (09:00–21:59); times outside this window move to the next 09:00. Cancel the previous pending notification before scheduling and cancel all reminders whenever the player returns or disables reminders. There are no repeating notifications.
+
+- Title: Your cat is waiting!
+- Body: Ready for another Paw Path adventure?
+- Channel: Reminders (`reminders`).
+
+**Why:** The player should understand the game's value before being asked for permission. One optional reminder after a day away is less intrusive than repeated or late-night notifications.
+
+**Testing:** The phone screenshot in `HW8/` was captured using a temporary 10-second reminder delay. The production code restores the 24-hour delay and awake-hours rule.
+
+AI: Helped document the existing behavior and restore the original production timing after the screenshot test.
+
+Who: Ziv Croitoru
+
 ## 2026-12-03 — Android performance and target frame rate
 
 Options: 30 FPS / 60 FPS / Uncapped

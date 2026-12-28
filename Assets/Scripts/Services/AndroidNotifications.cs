@@ -44,7 +44,7 @@ public void ScheduleReminder()
     {
         Title = "Your cat is waiting!",
         Text = "Ready for another Paw Path adventure?",
-        FireTime = DateTime.Now.AddSeconds(10),
+        FireTime = AwakeHours(DateTime.Now.AddHours(24)),
         SmallIcon = "paw_icon"
     };
 
