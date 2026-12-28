@@ -159,7 +159,11 @@ internal static class PawPathUIFactory
     {
         var button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = target;
-        button.onClick.AddListener(() => PawSound.Play(PawSound.Cue.Press));
+        button.onClick.AddListener(() =>
+        {
+            PawSound.Play(PawSound.Cue.Press);
+            Services.Haptics?.Play(Haptic.Tap);
+        });
         rect.gameObject.AddComponent<ButtonMotion>();
         button.navigation = new Navigation { mode = Navigation.Mode.None };
         var colors = button.colors;

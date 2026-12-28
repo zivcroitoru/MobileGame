@@ -19,6 +19,7 @@ public class LevelResultController : MonoBehaviour
         var payout = won
             ? progress.Complete(ScreenFlow.CurrentLevel, CourseBook.Count, stars, bankShots)
             : progress.Lose();
+        if (won) Services.Haptics?.Play(Haptic.Win);
         Finished?.Invoke(won, payout);
     }
 }

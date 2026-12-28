@@ -24,11 +24,14 @@ public class Bootstrap : MonoBehaviour
         Services.Config = new ConfigService(economyConfig);
         Services.Settings = new SettingsService(Services.Save);
         // Select the notification service for the current platform.
-#if UNITY_ANDROID && !UNITY_EDITOR
-    Services.Notifications = new AndroidNotifications();
-#else
-        Services.Notifications = new LogNotifications();
-#endif
+    // Select platform-specific services.
+    #if UNITY_ANDROID && !UNITY_EDITOR
+            Services.Notifications = new AndroidNotifications();
+            Services.Haptics = new AndroidHaptics();
+    #else
+            Services.Notifications = new LogNotifications();
+            Services.Haptics = new LogHaptics();
+    #endif
 
         Services.Notifications.Init();
         gameObject.AddComponent<PawSound>();

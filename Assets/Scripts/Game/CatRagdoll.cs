@@ -250,6 +250,7 @@ public class CatRagdoll : MonoBehaviour
         IsGrounded = false;
         _slowTime = 0f;
         _pounceEnds = 0;
+        Services.Haptics?.Play(Haptic.Launch);
     }
 
     public void ApplyPounceDrop(float downwardSpeed, float horizontalRetention = 0.25f)
