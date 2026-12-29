@@ -76,6 +76,14 @@ The video shows gameplay, purchasing an Extra moves upgrade, swiping the app awa
 
 The notification image is a cropped frame from the original phone screen recording.
 
+## Milestone 9 – Rewarded Ads (Google Mobile Ads)
+
+### Optional rewarded ad on Android
+
+[Watch the 26.4-second rewarded ad demonstration](docs/PawPath_Milestone9_RewardedAd.mp4)
+
+After clearing a level, the victory screen offers an optional **Watch Ad +50 Coins** button backed by Google Mobile Ads Unity `11.8.0` (native Android SDK `25.6.0`) using Google's official test IDs. The recording shows a test rewarded ad completing on a physical Android phone and increasing the player's persisted balance from **1,580 to 1,630 coins** (+50 coins). See [INTEGRATION.md](INTEGRATION.md) for SDK setup details and [PERMISSIONS.md](PERMISSIONS.md) for the merged Android manifest audit.
+
 ## How to open and build
 1. Open the project in Unity 6 LTS (`6000.6.7f1`).
 2. File -> Build Profiles -> Android -> Switch Platform.
@@ -86,9 +94,11 @@ The notification image is a cropped frame from the original phone screen recordi
 | File | What it is |
 | --- | --- |
 | `Assets/` | Unity scenes (`Bootstrap`, `Home`, `Level`), `Game` & `Services` assemblies, and prefabs |
-| `docs/` | Architecture diagram (`architecture.png`) |
+| `docs/` | Architecture diagram (`architecture.png`), performance captures, and Milestone 9 video (`PawPath_Milestone9_RewardedAd.mp4`) |
 | `HW2/` | Milestone 2 phone recording and Device Simulator screenshots |
 | `HW8/` | Milestone 8 phone video and notification screenshot |
+| `INTEGRATION.md` | Milestone 9 Google Mobile Ads integration, dependency setup, and test record |
+| `PERMISSIONS.md` | Android merged-manifest permissions and SDK component inventory (Milestones 8 & 9) |
 | `pitch.md` | One-page pitch of the game |
 | `DECISIONS.md` | Development decisions and their reasoning |
 | `AGENTS.md` | Context for AI coding tools: architecture, rules, conventions |

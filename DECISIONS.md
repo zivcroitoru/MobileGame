@@ -3,6 +3,20 @@
 Add an entry every time the team makes a real choice: a tool, a design, a trade-off.
 About 1–2 entries a week. Newest at the top. Write the reasoning yourselves; AI may fix the wording.
 
+## 2026-12-29 — Milestone 9: optional rewarded ad on level completion (+50 coins)
+
+**Options:** Forced interstitial ads between levels / persistent banner ads during gameplay / optional rewarded video ad on the level completion screen.
+
+**Chose:** Add a single optional **"Watch Ad +50 Coins"** button on the level completion (`ResultScreen`) overlay, awarding **50 coins** (`PlayerProgress.RewardedAdCoins`) once per victory screen after the ad completes.
+
+**Why:** Paw Path is a portrait, one-thumb physics game where banners clutter the playfield and forced interstitials interrupt flow. Placing an opt-in rewarded ad on the victory screen lets players choose when to watch an ad for a meaningful bonus (50 coins—roughly matching a base level win, helping toward the 60-coin Extra Moves and 100-coin Reward Boost upgrades) without gating level progression or interrupting active runs. Isolating AdMob behind `IAdsService` (`AdMobAdsService` on Android, `DummyAdsService` in Editor) keeps gameplay scripts decoupled from the SDK and allows offline/no-fill play with the button simply disabled.
+
+**Testing:** Verified with `DummyAdsService` in the Unity Editor and with Google's official test rewarded ad unit on Android, increasing the saved coin balance from 1580 to 1630 coins.
+
+AI: Helped document the SDK integration, manifest diff, and decision wording.
+
+Who: Ziv Croitoru
+
 ## 2026-12-28 — Milestone 8: opt-in return reminder
 
 **Options:** Ask for notification permission at launch / ask after a player has experienced the game.
