@@ -4,6 +4,7 @@ using UnityEngine;
 public sealed class PlayerProgress
 {
     public const string CoinsKey = "coins";
+    public const int RewardedAdCoins = 50;
     public const string UpgradeKey = "reward_upgrade_level";
     public const string MovesKey = "move_upgrade_level";
     public const string UnlockedKey = "unlocked_level";
@@ -55,6 +56,12 @@ public sealed class PlayerProgress
         var payout = new LevelPayout(_economy.loseReward, 0, 0, 0);
         _save.SetInt(CoinsKey, Coins + payout.Total);
         return payout;
+    }
+
+    public void AddCoins(int amount)
+    {
+        if (amount <= 0) return;
+        _save.SetInt(CoinsKey, Coins + amount);
     }
 }
 

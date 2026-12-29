@@ -5,7 +5,7 @@ public class Bootstrap : MonoBehaviour
 {
     [SerializeField]
     private EconomyConfig economyConfig;
-
+    
     private void Awake()
     {
             QualitySettings.vSyncCount = 0;
@@ -23,16 +23,18 @@ public class Bootstrap : MonoBehaviour
         Services.Save = new PlayerPrefsSaveService();
         Services.Config = new ConfigService(economyConfig);
         Services.Settings = new SettingsService(Services.Save);
-        // Select the notification service for the current platform.
-    // Select platform-specific services.
-    #if UNITY_ANDROID && !UNITY_EDITOR
-            Services.Notifications = new AndroidNotifications();
-            Services.Haptics = new AndroidHaptics();
-    #else
-            Services.Notifications = new LogNotifications();
-            Services.Haptics = new LogHaptics();
-    #endif
+        // Select platform-specific services.
+#if UNITY_ANDROID && !UNITY_EDITOR
+        Services.Notifications = new AndroidNotifications();
+        Services.Haptics = new AndroidHaptics();
+        Services.Ads = gameObject.AddComponent<AdMobAdsService>();
+#else
+        Services.Notifications = new LogNotifications();
+        Services.Haptics = new LogHaptics();
+        Services.Ads = gameObject.AddComponent<DummyAdsService>();
+#endif
 
+        Services.Ads.Initialize();
         Services.Notifications.Init();
         gameObject.AddComponent<PawSound>();
         // Register application lifecycle callbacks.

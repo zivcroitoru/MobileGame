@@ -1,5 +1,7 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using static PawPathUIFactory;
 
 internal sealed class ResultScreen
@@ -12,6 +14,8 @@ internal sealed class ResultScreen
     private readonly CoinCounter _coins;
     private readonly RectTransform _wallet;
     private readonly UnityEngine.Events.UnityAction _showLevels;
+    private bool _adShowing;
+    private bool _adRewarded;
 
     public ResultScreen(MonoBehaviour host, ModalManager dialogs, ScreenFlow flow, RectTransform safeArea,
         CoinCounter coins, UnityEngine.Events.UnityAction showLevels)
@@ -87,12 +91,21 @@ internal sealed class ResultScreen
         }
 
         var dock = Place("Winnings", area, Bottom, 0, 194, 978, 200);
-        var payout = Place("Payout", dock, Center, 0, 217, 430, 138);
+        var payout = Place("Payout", dock, Center, 0, 336, 430, 138);
         Plate(payout, 0, 0, 414, 126, PawArt.ColorOf(0x161134, .72f), 64);
         Icon(payout, "Token", Center, -155, 0, 165, 165);
         Label(payout, $"+{result.Total:N0}", 83, Color.white, Center, 12, 3, 191, 108);
         Icon(payout, "information", Center, 151, 0, 72, 72);
         TapArea(payout, () => ShowPayout(area, result));
+
+        var adRect = Place("Watch Ad", dock, Center, 0, 178, 660, 124);
+        var adButton = ButtonOn(adRect, "Secondary", out var adEdge);
+        Icon(adRect, "Token", Center, -264, 5, 84, 84);
+        var adLabel = Headline(adRect, $"Watch Ad +{PlayerProgress.RewardedAdCoins} Coins",
+            48, Center, 38, 6, 510, 96, .22f);
+        adButton.onClick.AddListener(() => ShowRewardedAd(adButton, adEdge, adLabel));
+        UpdateAdButton(adButton, adEdge, adLabel, Services.Ads != null && Services.Ads.IsRewardedReady);
+        _host.StartCoroutine(WatchAdReadiness(adButton, adEdge, adLabel));
 
         var play = Place(last ? "Levels" : "Continue", dock, Center, 0, 0, 584, 170);
         ButtonOn(play, "Primary").onClick.AddListener(last ? _showLevels : _flow.NextLevel);
@@ -143,6 +156,54 @@ internal sealed class ResultScreen
         Action(card, "Not now", null, false, -202, Close);
         _host.StartCoroutine(Pop(card));
         Services.Save.SetInt(ReminderPromptShown, 1);
+    }
+
+    private IEnumerator WatchAdReadiness(Button adButton, Image adEdge, TMP_Text adLabel)
+    {
+        while (adButton)
+        {
+            bool ready = Services.Ads != null && Services.Ads.IsRewardedReady;
+            if (_adShowing && ready) _adShowing = false;
+            UpdateAdButton(adButton, adEdge, adLabel, ready);
+            yield return null;
+        }
+    }
+
+    private void ShowRewardedAd(Button adButton, Image adEdge, TMP_Text adLabel)
+    {
+        if (_adShowing || _adRewarded || Services.Ads == null || !Services.Ads.IsRewardedReady) return;
+        _adShowing = true;
+        UpdateAdButton(adButton, adEdge, adLabel, false);
+        Services.Ads.ShowRewarded(() => OnAdRewarded(adButton, adEdge, adLabel));
+    }
+
+    private void OnAdRewarded(Button adButton, Image adEdge, TMP_Text adLabel)
+    {
+        if (_adRewarded) return;
+        _adRewarded = true;
+        _adShowing = false;
+
+        var progress = new PlayerProgress(Services.Save, Services.Config.Economy);
+        progress.AddCoins(PlayerProgress.RewardedAdCoins);
+
+        var counter = _coins ? _coins : Object.FindAnyObjectByType<CoinCounter>();
+        if (counter) counter.Refresh();
+        if (_host && _wallet) _host.StartCoroutine(Pop(_wallet));
+        PawSound.Play(PawSound.Cue.Star);
+        if (adButton) UpdateAdButton(adButton, adEdge, adLabel, false);
+    }
+
+    private void UpdateAdButton(Button adButton, Image adEdge, TMP_Text adLabel, bool ready)
+    {
+        bool canWatch = !_adRewarded && !_adShowing && ready;
+        adButton.interactable = canWatch;
+        adEdge.color = canWatch ? PawArt.ColorOf(0x394FC9) : PawArt.ColorOf(0x717BA0);
+        adButton.targetGraphic.color = canWatch ? BlueButton : Color.white;
+        adLabel.text = _adRewarded
+            ? $"+{PlayerProgress.RewardedAdCoins} Coins Claimed!"
+            : _adShowing
+                ? "Watching Ad..."
+                : $"Watch Ad +{PlayerProgress.RewardedAdCoins} Coins";
     }
 
     private static IEnumerator Stamp(RectTransform target, float delay)
