@@ -11,13 +11,28 @@ public class AdMobAdsService : MonoBehaviour, IAdsService
     private RewardedAd rewarded;
     private int retries;
     private bool initialized;
+    private bool initializing;
     private bool loading;
     private bool showing;
 
     private readonly ConcurrentQueue<Action> queue = new();
 
+    public RewardedAdState RewardedState
+    {
+        get
+        {
+            if (showing)
+                return RewardedAdState.Showing;
+            if (rewarded != null && rewarded.CanShowAd())
+                return RewardedAdState.Ready;
+            if (initializing || loading)
+                return RewardedAdState.Loading;
+            return RewardedAdState.Unavailable;
+        }
+    }
+
     public bool IsRewardedReady =>
-        !showing && rewarded != null && rewarded.CanShowAd();
+        RewardedState == RewardedAdState.Ready;
 
     public void Initialize()
     {
@@ -25,9 +40,14 @@ public class AdMobAdsService : MonoBehaviour, IAdsService
             return;
 
         initialized = true;
+        initializing = true;
 
         MobileAds.Initialize(_ =>
-            queue.Enqueue(LoadRewarded));
+            queue.Enqueue(() =>
+            {
+                initializing = false;
+                LoadRewarded();
+            }));
     }
 
     private void Update()

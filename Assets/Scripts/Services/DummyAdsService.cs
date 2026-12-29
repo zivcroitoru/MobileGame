@@ -4,7 +4,16 @@ using UnityEngine;
 
 public class DummyAdsService : MonoBehaviour, IAdsService
 {
+    private bool _showing;
+
     public bool IsRewardedReady { get; private set; }
+
+    public RewardedAdState RewardedState =>
+        _showing
+            ? RewardedAdState.Showing
+            : IsRewardedReady
+                ? RewardedAdState.Ready
+                : RewardedAdState.Unavailable;
 
     public void Initialize()
     {
@@ -17,6 +26,7 @@ public class DummyAdsService : MonoBehaviour, IAdsService
             return;
 
         IsRewardedReady = false;
+        _showing = true;
         StartCoroutine(SimulateAd(onReward));
     }
 
@@ -26,6 +36,7 @@ public class DummyAdsService : MonoBehaviour, IAdsService
 
         yield return new WaitForSecondsRealtime(2f);
 
+        _showing = false;
         onReward?.Invoke();
 
         Debug.Log("Dummy ad completed");

@@ -14,7 +14,6 @@ internal sealed class ResultScreen
     private readonly CoinCounter _coins;
     private readonly RectTransform _wallet;
     private readonly UnityEngine.Events.UnityAction _showLevels;
-    private bool _adShowing;
     private bool _adRewarded;
 
     public ResultScreen(MonoBehaviour host, ModalManager dialogs, ScreenFlow flow, RectTransform safeArea,
@@ -104,7 +103,7 @@ internal sealed class ResultScreen
         var adLabel = Headline(adRect, $"Watch Ad +{PlayerProgress.RewardedAdCoins} Coins",
             48, Center, 38, 6, 510, 96, .22f);
         adButton.onClick.AddListener(() => ShowRewardedAd(adButton, adEdge, adLabel));
-        UpdateAdButton(adButton, adEdge, adLabel, Services.Ads != null && Services.Ads.IsRewardedReady);
+        UpdateAdButton(adButton, adEdge, adLabel, GetAdState());
         _host.StartCoroutine(WatchAdReadiness(adButton, adEdge, adLabel));
 
         var play = Place(last ? "Levels" : "Continue", dock, Center, 0, 0, 584, 170);
@@ -158,30 +157,29 @@ internal sealed class ResultScreen
         Services.Save.SetInt(ReminderPromptShown, 1);
     }
 
+    private static RewardedAdState GetAdState() =>
+        Services.Ads != null ? Services.Ads.RewardedState : RewardedAdState.Unavailable;
+
     private IEnumerator WatchAdReadiness(Button adButton, Image adEdge, TMP_Text adLabel)
     {
         while (adButton)
         {
-            bool ready = Services.Ads != null && Services.Ads.IsRewardedReady;
-            if (_adShowing && ready) _adShowing = false;
-            UpdateAdButton(adButton, adEdge, adLabel, ready);
+            UpdateAdButton(adButton, adEdge, adLabel, GetAdState());
             yield return null;
         }
     }
 
     private void ShowRewardedAd(Button adButton, Image adEdge, TMP_Text adLabel)
     {
-        if (_adShowing || _adRewarded || Services.Ads == null || !Services.Ads.IsRewardedReady) return;
-        _adShowing = true;
-        UpdateAdButton(adButton, adEdge, adLabel, false);
+        if (_adRewarded || Services.Ads == null || !Services.Ads.IsRewardedReady) return;
         Services.Ads.ShowRewarded(() => OnAdRewarded(adButton, adEdge, adLabel));
+        UpdateAdButton(adButton, adEdge, adLabel, GetAdState());
     }
 
     private void OnAdRewarded(Button adButton, Image adEdge, TMP_Text adLabel)
     {
         if (_adRewarded) return;
         _adRewarded = true;
-        _adShowing = false;
 
         var progress = new PlayerProgress(Services.Save, Services.Config.Economy);
         progress.AddCoins(PlayerProgress.RewardedAdCoins);
@@ -190,20 +188,28 @@ internal sealed class ResultScreen
         if (counter) counter.Refresh();
         if (_host && _wallet) _host.StartCoroutine(Pop(_wallet));
         PawSound.Play(PawSound.Cue.Star);
-        if (adButton) UpdateAdButton(adButton, adEdge, adLabel, false);
+        if (adButton) UpdateAdButton(adButton, adEdge, adLabel, GetAdState());
     }
 
-    private void UpdateAdButton(Button adButton, Image adEdge, TMP_Text adLabel, bool ready)
+    private void UpdateAdButton(Button adButton, Image adEdge, TMP_Text adLabel, RewardedAdState state)
     {
-        bool canWatch = !_adRewarded && !_adShowing && ready;
+        bool canWatch = !_adRewarded && state == RewardedAdState.Ready;
         adButton.interactable = canWatch;
         adEdge.color = canWatch ? PawArt.ColorOf(0x394FC9) : PawArt.ColorOf(0x717BA0);
         adButton.targetGraphic.color = canWatch ? BlueButton : Color.white;
-        adLabel.text = _adRewarded
-            ? $"+{PlayerProgress.RewardedAdCoins} Coins Claimed!"
-            : _adShowing
-                ? "Watching Ad..."
-                : $"Watch Ad +{PlayerProgress.RewardedAdCoins} Coins";
+        if (_adRewarded)
+        {
+            adLabel.text = $"+{PlayerProgress.RewardedAdCoins} Coins Claimed!";
+            return;
+        }
+
+        adLabel.text = state switch
+        {
+            RewardedAdState.Showing => "Watching Ad...",
+            RewardedAdState.Ready => $"Watch Ad +{PlayerProgress.RewardedAdCoins} Coins",
+            RewardedAdState.Loading => "Loading Ad...",
+            _ => "Ad Unavailable"
+        };
     }
 
     private static IEnumerator Stamp(RectTransform target, float delay)
