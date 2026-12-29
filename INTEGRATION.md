@@ -80,8 +80,16 @@ Ads are isolated behind the `Services` assembly so gameplay and UI scripts in `G
 
 - **Unity Editor Reward Test (Passed):** Completed a level in Play Mode using `DummyAdsService`, tapped the optional `Watch Ad +50 Coins` button on the victory screen, waited through the simulated 2-second ad, and confirmed the reward callback granted `+50` coins and updated the persisted coin counter.
 - **Android Device Test Ad (Passed):** Built and ran the Debug APK on Android with Google's test App ID and Rewarded test ad unit ID. The test rewarded ad loaded, displayed via `com.google.android.gms.ads.AdActivity`, and upon completion increased the player's persisted coin balance from **1580 to 1630 coins** (`+50` coins). Trimmed 26.4-second evidence recording: `docs/PawPath_Milestone9_RewardedAd.mp4`.
-- **Post-fix UI State Verification on Android:** **Implemented, pending device re-test** (after updating `ResultScreen` and `IAdsService.RewardedState` to fix the early-dismiss / offline `"Watching Ad..."` label state).
-- **Second-Computer Clean Build:** **Pending** (handled separately).
+- **Post-fix UI State Verification on Android:** **Implemented (`b6fca95`), pending new build and device re-test** (commit `b6fca95` updated `ResultScreen.cs`, `AdMobAdsService.cs`, `DummyAdsService.cs`, and `IAdsService.cs` after `7feadb4` to fix the early-dismiss / offline `"Watching Ad..."` label state; those changes have not yet been rebuilt or re-tested on Android).
+- **Second-Computer Clean Build (Passed on commit `7feadb4`):** Verified on a fresh clone of `milestone-9` at commit `7feadb4684e9a1b500b981ffbc56dd5f6701bf79` (does not cover the subsequent UI/state fix commit `b6fca95`):
+  - **Environment:** ASUS TUF GAMING B550M-PLUS (WI-FI), Windows 10 Pro (Build 19045), Unity `6000.6.7f1`
+  - **Resolved Packages:** Google Mobile Ads `11.8.0` via OpenUPM, EDM4U `2.1.1`
+  - **Clean Import & Compilation:** **PASSED** — 0 errors (`4m 21s`)
+  - **Android IL2CPP / ARM64 APK Build:** **PASSED** — 0 errors, 27 warnings (`2m 47s`), APK size `52,913,156` bytes
+  - **TLS Troubleshooting (Windows Certificate Store):** All dependencies resolved successfully without disabling TLS verification by configuring:
+    - **Git:** `http.sslBackend=schannel`
+    - **Unity Package Manager:** Windows Root CA PEM bundle via `NODE_EXTRA_CA_CERTS`
+    - **Gradle:** `Windows-ROOT` truststore with `trustStore=NONE`
 
 ## AI / Tutorial Discrepancies Checked Against Official Documentation
 
